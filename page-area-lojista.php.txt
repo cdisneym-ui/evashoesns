@@ -1,0 +1,1852 @@
+<?php
+/**
+ * Template Name: Área do Lojista - EVA SHOES
+ * Description: Dashboard exclusivo para clientes wholesale (B2B) do site EVA SHOES.
+ * PHP 8.0+ | WooCommerce | WordPress
+ */
+
+if (!defined('ABSPATH')) {
+    exit; // Segurança: evita acesso direto
+}
+
+// =====================================================
+// 1. VERIFICAÇÃO DE LOGIN E PERMISSÃO
+// =====================================================
+if (!is_user_logged_in()) {
+    wp_safe_redirect(home_url('/minha-conta'));
+    exit;
+}
+
+$current_user = wp_get_current_user();
+$is_wholesale = in_array('wholesale_customer', (array) $current_user->roles, true);
+
+if (!$is_wholesale) {
+    // Usuário logado mas não é lojista: exibe mensagem e encerra
+    get_header();
+    ?>
+    <main class="eva-wholesale-area eva-wholesale-area--unauthorized">
+        <div class="eva-wholesale-container">
+            <div class="eva-wholesale-card eva-wholesale-card--warning">
+                <h1 class="eva-wholesale-title">Área Exclusiva</h1>
+                <p class="eva-wholesale-message">
+                    Esta área é exclusiva para lojistas cadastrados. Solicite seu cadastro.
+                </p>
+                <a href="<?php echo esc_url(home_url('/contato')); ?>" class="eva-wholesale-btn">
+                    Solicitar Cadastro
+                </a>
+            </div>
+        </div>
+    </main>
+    <?php
+    get_footer();
+    exit;
+}
+
+// =====================================================
+// 2. DADOS DO DASHBOARD
+// =====================================================
+$now = current_time('timestamp');
+$month_start = date('Y-m-01 00:00:00', $now);
+$month_end = date('Y-m-t 23:59:59', $now);
+
+$args = [
+    'customer_id' => $current_user->ID,
+    'status' => ['wc-processing', 'wc-on-hold', 'wc-completed', 'wc-shipped', 'wc-delivered'],
+    'limit' => -1,
+    'date_created' => $month_start . '...' . $month_end,
+];
+$orders = wc_get_orders($args);
+
+$total_monthly_revenue = 0.0;
+$total_monthly_orders = count($orders);
+$last_order = null;
+
+foreach ($orders as $order) {
+    $total_monthly_revenue += (float) $order->get_total();
+    if (!$last_order) {
+        $last_order = $order;
+    }
+}
+
+$loyalty_points = (int) get_user_meta($current_user->ID, 'eva_loyalty_points', true);
+
+// =====================================================
+// 3. HEADER DO WORDPRESS
+// =====================================================
+get_header();
+?>
+
+<!-- =====================================================
+     ÁREA DO LOJISTA EVA SHOES - B2B WHOLESALE
+     ===================================================== -->
+<main id="eva-wholesale-area" class="eva-wholesale-area">
+
+    <div class="eva-wholesale-container">
+
+        <!-- Sidebar / Navegação -->
+        <aside class="eva-wholesale-sidebar" aria-label="Navegação do lojista">
+            <div class="eva-wholesale-brand">
+                <span class="eva-wholesale-logo">EVA</span>
+                <span class="eva-wholesale-logo--sub">SHOES</span>
+                <p class="eva-wholesale-role">Área do Lojista</p>
+            </div>
+
+            <nav class="eva-wholesale-nav" role="tablist" aria-label="Abas da área do lojista">
+                <a href="#dashboard" class="eva-wholesale-nav__link is-active" data-tab="dashboard" role="tab" aria-selected="true">
+                    <span class="eva-wholesale-nav__icon">🏠</span> Dashboard
+                </a>
+                <a href="#pedidos" class="eva-wholesale-nav__link" data-tab="pedidos" role="tab" aria-selected="false">
+                    <span class="eva-wholesale-nav__icon">📦</span> Pedidos
+                </a>
+                <a href="#catalogo" class="eva-wholesale-nav__link" data-tab="catalogo" role="tab" aria-selected="false">
+                    <span class="eva-wholesale-nav__icon">👠</span> Catálogo Atacado
+                </a>
+                <a href="#dados" class="eva-wholesale-nav__link" data-tab="dados" role="tab" aria-selected="false">
+                    <span class="eva-wholesale-nav__icon">📝</span> Dados Cadastrais
+                </a>
+                <a href="#faturamento" class="eva-wholesale-nav__link" data-tab="faturamento" role="tab" aria-selected="false">
+                    <span class="eva-wholesale-nav__icon">💰</span> Faturamento
+                </a>
+            </nav>
+
+            <div class="eva-wholesale-user">
+                <p class="eva-wholesale-user__name"><?php echo esc_html($current_user->display_name); ?></p>
+                <p class="eva-wholesale-user__email"><?php echo esc_html($current_user->user_email); ?></p>
+                <a href="<?php echo esc_url(wp_logout_url(home_url())); ?>" class="eva-wholesale-link">
+                    Sair
+                </a>
+            </div>
+        </aside>
+
+        <!-- Conteúdo principal -->
+        <section class="eva-wholesale-content" aria-label="Conteúdo da área do lojista">
+
+            <!-- ===== ABA DASHBOARD ===== -->
+            <div id="tab-dashboard" class="eva-wholesale-tab is-active" role="tabpanel">
+                <header class="eva-wholesale-header">
+                    <h1 class="eva-wholesale-page-title">Olá, <?php echo esc_html($current_user->display_name); ?>! 👋</h1>
+                    <p class="eva-wholesale-page-subtitle">Confira o resumo da sua conta atacado.</p>
+                </header>
+
+                <div class="eva-wholesale-grid eva-wholesale-grid--cards">
+                    <article class="eva-wholesale-card eva-wholesale-card--stat">
+                        <p class="eva-wholesale-stat__label">Total de Pedidos (mês)</p>
+                        <p class="eva-wholesale-stat__value"><?php echo number_format_i18n($total_monthly_orders); ?></p>
+                    </article>
+                    <article class="eva-wholesale-card eva-wholesale-card--stat">
+                        <p class="eva-wholesale-stat__label">Faturamento (mês)</p>
+                        <p class="eva-wholesale-stat__value"><?php echo wc_price($total_monthly_revenue); ?></p>
+                    </article>
+                    <article class="eva-wholesale-card eva-wholesale-card--stat">
+                        <p class="eva-wholesale-stat__label">Último Pedido</p>
+                        <p class="eva-wholesale-stat__value">
+                            <?php
+                            if ($last_order) {
+                                echo esc_html($last_order->get_order_number());
+                                echo ' <span class="eva-wholesale-stat__small">' . esc_html(wc_format_datetime($last_order->get_date_created(), 'd/m/Y')) . '</span>';
+                            } else {
+                                echo '—';
+                            }
+                            ?>
+                        </p>
+                    </article>
+                    <article class="eva-wholesale-card eva-wholesale-card--stat">
+                        <p class="eva-wholesale-stat__label">Pontos / Fidelidade</p>
+                        <p class="eva-wholesale-stat__value"><?php echo number_format_i18n($loyalty_points); ?></p>
+                    </article>
+                </div>
+
+                <div class="eva-wholesale-card eva-wholesale-card--highlight">
+                    <h2 class="eva-wholesale-card__title">Novidades EVA SHOES</h2>
+                    <p>Acesse o <a href="#catalogo" class="eva-wholesale-inline-link" data-tab-trigger="catalogo">Catálogo Atacado</a> para conferir as últimas coleções de calçados femininos com preços exclusivos para lojistas.</p>
+                </div>
+            </div>
+
+            <!-- ===== ABA PEDIDOS ===== -->
+            <div id="tab-pedidos" class="eva-wholesale-tab" role="tabpanel" hidden>
+                <header class="eva-wholesale-header">
+                    <h2 class="eva-wholesale-page-title">Histórico de Pedidos</h2>
+                    <p class="eva-wholesale-page-subtitle">Acompanhe todos os seus pedidos na EVA SHOES.</p>
+                </header>
+
+                <div class="eva-wholesale-card">
+                    <div class="eva-wholesale-table-wrap">
+                        <table class="eva-wholesale-table eva-wholesale-table--orders">
+                            <thead>
+                                <tr>
+                                    <th>Nº Pedido</th>
+                                    <th>Data</th>
+                                    <th>Valor Total</th>
+                                    <th>Status</th>
+                                    <th class="eva-wholesale-table__actions">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eva-orders-body">
+                                <!-- Preenchido via JS/AJAX -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav class="eva-wholesale-pagination" id="eva-orders-pagination" aria-label="Paginação de pedidos"></nav>
+                </div>
+            </div>
+
+            <!-- ===== ABA CATÁLOGO ===== -->
+            <div id="tab-catalogo" class="eva-wholesale-tab" role="tabpanel" hidden>
+                <header class="eva-wholesale-header">
+                    <h2 class="eva-wholesale-page-title">Catálogo Atacado</h2>
+                    <p class="eva-wholesale-page-subtitle">Preços exclusivos para lojistas EVA SHOES.</p>
+                </header>
+
+                <div class="eva-wholesale-card eva-wholesale-card--filters">
+                    <div class="eva-wholesale-filter-group">
+                        <label for="eva-catalog-search" class="eva-wholesale-label">Buscar produto</label>
+                        <input type="search" id="eva-catalog-search" class="eva-wholesale-input" placeholder="Ex: sandália, salto, scarpin...">
+                    </div>
+                    <div class="eva-wholesale-filter-group">
+                        <label for="eva-catalog-category" class="eva-wholesale-label">Categoria</label>
+                        <select id="eva-catalog-category" class="eva-wholesale-select">
+                            <option value="">Todas as categorias</option>
+                            <?php
+                            $categories = get_terms([
+                                'taxonomy' => 'product_cat',
+                                'hide_empty' => true,
+                            ]);
+                            foreach ($categories as $category) {
+                                printf(
+                                    '<option value="%d">%s</option>',
+                                    esc_attr($category->term_id),
+                                    esc_html($category->name)
+                                );
+                            }
+                            ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="eva-catalog-grid" class="eva-wholesale-product-grid">
+                    <!-- Produtos carregados via AJAX -->
+                    <p class="eva-wholesale-loading">Carregando catálogo...</p>
+                </div>
+            </div>
+
+            <!-- ===== ABA DADOS CADASTRAIS ===== -->
+            <div id="tab-dados" class="eva-wholesale-tab" role="tabpanel" hidden>
+                <header class="eva-wholesale-header">
+                    <h2 class="eva-wholesale-page-title">Dados Cadastrais</h2>
+                    <p class="eva-wholesale-page-subtitle">Mantenha seus dados de lojista sempre atualizados.</p>
+                </header>
+
+                <form id="eva-profile-form" class="eva-wholesale-form eva-wholesale-card" method="post" novalidate>
+                    <?php wp_nonce_field('eva_update_wholesale_profile', 'eva_profile_nonce'); ?>
+
+                    <div class="eva-wholesale-form-row">
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-razao" class="eva-wholesale-label">Nome / Razão Social</label>
+                            <input type="text" id="eva-razao" name="razao_social" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'razao_social', true)); ?>" required>
+                        </div>
+                    </div>
+
+                    <div class="eva-wholesale-form-row eva-wholesale-form-row--2">
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-cnpj" class="eva-wholesale-label">CNPJ</label>
+                            <input type="text" id="eva-cnpj" name="cnpj" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'cnpj', true)); ?>" required maxlength="18">
+                        </div>
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-ie" class="eva-wholesale-label">Inscrição Estadual</label>
+                            <input type="text" id="eva-ie" name="inscricao_estadual" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'inscricao_estadual', true)); ?>">
+                        </div>
+                    </div>
+
+                    <h3 class="eva-wholesale-form__section-title">Endereço</h3>
+
+                    <div class="eva-wholesale-form-row eva-wholesale-form-row--2">
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-cep" class="eva-wholesale-label">CEP</label>
+                            <input type="text" id="eva-cep" name="cep" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'cep', true)); ?>" required maxlength="9">
+                        </div>
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-rua" class="eva-wholesale-label">Rua</label>
+                            <input type="text" id="eva-rua" name="rua" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'rua', true)); ?>" required>
+                        </div>
+                    </div>
+
+                    <div class="eva-wholesale-form-row eva-wholesale-form-row--3">
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-numero" class="eva-wholesale-label">Número</label>
+                            <input type="text" id="eva-numero" name="numero" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'numero', true)); ?>">
+                        </div>
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-complemento" class="eva-wholesale-label">Complemento</label>
+                            <input type="text" id="eva-complemento" name="complemento" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'complemento', true)); ?>">
+                        </div>
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-bairro" class="eva-wholesale-label">Bairro</label>
+                            <input type="text" id="eva-bairro" name="bairro" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'bairro', true)); ?>">
+                        </div>
+                    </div>
+
+                    <div class="eva-wholesale-form-row eva-wholesale-form-row--3">
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-cidade" class="eva-wholesale-label">Cidade</label>
+                            <input type="text" id="eva-cidade" name="cidade" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'cidade', true)); ?>" required>
+                        </div>
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-estado" class="eva-wholesale-label">Estado</label>
+                            <select id="eva-estado" name="estado" class="eva-wholesale-select">
+                                <?php
+                                $states = [
+                                    'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES',
+                                    'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR',
+                                    'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+                                ];
+                                $selected_state = get_user_meta($current_user->ID, 'estado', true);
+                                foreach ($states as $state) {
+                                    printf(
+                                        '<option value="%s" %s>%s</option>',
+                                        esc_attr($state),
+                                        selected($selected_state, $state, false),
+                                        esc_html($state)
+                                    );
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-telefone" class="eva-wholesale-label">Telefone</label>
+                            <input type="tel" id="eva-telefone" name="telefone" class="eva-wholesale-input" value="<?php echo esc_attr(get_user_meta($current_user->ID, 'telefone', true)); ?>" required maxlength="15">
+                        </div>
+                    </div>
+
+                    <h3 class="eva-wholesale-form__section-title">Acesso</h3>
+
+                    <div class="eva-wholesale-form-row">
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-email" class="eva-wholesale-label">E-mail</label>
+                            <input type="email" id="eva-email" class="eva-wholesale-input" value="<?php echo esc_attr($current_user->user_email); ?>" disabled>
+                        </div>
+                    </div>
+
+                    <div class="eva-wholesale-form-row eva-wholesale-form-row--2">
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-password" class="eva-wholesale-label">Nova Senha</label>
+                            <input type="password" id="eva-password" name="password" class="eva-wholesale-input" autocomplete="new-password">
+                        </div>
+                        <div class="eva-wholesale-form-field">
+                            <label for="eva-password-confirm" class="eva-wholesale-label">Confirmar Nova Senha</label>
+                            <input type="password" id="eva-password-confirm" name="password_confirm" class="eva-wholesale-input" autocomplete="new-password">
+                        </div>
+                    </div>
+
+                    <div class="eva-wholesale-form-actions">
+                        <button type="submit" class="eva-wholesale-btn">Salvar Alterações</button>
+                        <p id="eva-profile-message" class="eva-wholesale-form-message" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ===== ABA FATURAMENTO ===== -->
+            <div id="tab-faturamento" class="eva-wholesale-tab" role="tabpanel" hidden>
+                <header class="eva-wholesale-header">
+                    <h2 class="eva-wholesale-page-title">Extrato de Faturamento</h2>
+                    <p class="eva-wholesale-page-subtitle">Acompanhe sua evolução mensal de compras.</p>
+                </header>
+
+                <div class="eva-wholesale-card">
+                    <canvas id="eva-billing-chart" class="eva-wholesale-chart" width="800" height="300"></canvas>
+                </div>
+
+                <div class="eva-wholesale-card">
+                    <div class="eva-wholesale-table-wrap">
+                        <table class="eva-wholesale-table eva-wholesale-table--billing">
+                            <thead>
+                                <tr>
+                                    <th>Mês</th>
+                                    <th>Qtd. Pedidos</th>
+                                    <th>Total Faturado</th>
+                                    <th>Comissão/Desconto</th>
+                                    <th>Líquido</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eva-billing-body">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="eva-wholesale-form-actions">
+                        <button id="eva-request-report" class="eva-wholesale-btn eva-wholesale-btn--outline" type="button">
+                            Solicitar Relatório Completo (PDF)
+                        </button>
+                        <p id="eva-report-message" class="eva-wholesale-form-message" role="status" aria-live="polite"></p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </div>
+</main>
+
+<!-- ===== CSS CUSTOMIZADO ===== -->
+<style>
+:root {
+    --eva-primary: #d6336c;
+    --eva-primary-dark: #b52a59;
+    --eva-primary-light: #f8d7e3;
+    --eva-black: #1a1a1a;
+    --eva-gray-900: #333333;
+    --eva-gray-700: #555555;
+    --eva-gray-500: #888888;
+    --eva-gray-300: #d1d1d1;
+    --eva-gray-100: #f5f5f5;
+    --eva-white: #ffffff;
+
+    --eva-status-processing: #f4a100;
+    --eva-status-paid: #198754;
+    --eva-status-shipped: #0d6efd;
+    --eva-status-delivered: #6c757d;
+    --eva-status-cancelled: #dc3545;
+
+    --eva-radius: 12px;
+    --eva-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    --eva-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.1);
+    --eva-transition: all 0.2s ease-in-out;
+}
+
+.eva-wholesale-area {
+    background-color: var(--eva-gray-100);
+    min-height: 100vh;
+    padding: 1rem 0 3rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--eva-gray-900);
+}
+
+.eva-wholesale-area--unauthorized {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+}
+
+.eva-wholesale-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+/* Sidebar / Navegação */
+.eva-wholesale-sidebar {
+    background: var(--eva-white);
+    border-radius: var(--eva-radius);
+    box-shadow: var(--eva-shadow);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.eva-wholesale-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem;
+}
+
+.eva-wholesale-logo {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--eva-primary);
+    letter-spacing: -0.03em;
+}
+
+.eva-wholesale-logo--sub {
+    font-size: 1.75rem;
+    font-weight: 300;
+    color: var(--eva-black);
+    letter-spacing: 0.1em;
+}
+
+.eva-wholesale-role {
+    width: 100%;
+    font-size: 0.875rem;
+    color: var(--eva-gray-700);
+    margin-top: 0.25rem;
+}
+
+.eva-wholesale-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.eva-wholesale-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--eva-radius);
+    color: var(--eva-gray-700);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: var(--eva-transition);
+    flex: 1 1 calc(50% - 0.5rem);
+    justify-content: center;
+}
+
+.eva-wholesale-nav__link:hover,
+.eva-wholesale-nav__link.is-active {
+    background-color: var(--eva-primary);
+    color: var(--eva-white);
+}
+
+.eva-wholesale-nav__icon {
+    font-size: 1.1rem;
+}
+
+.eva-wholesale-user {
+    border-top: 1px solid var(--eva-gray-300);
+    padding-top: 1rem;
+    font-size: 0.875rem;
+}
+
+.eva-wholesale-user__name {
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.eva-wholesale-user__email {
+    color: var(--eva-gray-700);
+    margin-bottom: 0.5rem;
+}
+
+.eva-wholesale-link {
+    color: var(--eva-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.eva-wholesale-link:hover {
+    text-decoration: underline;
+}
+
+/* Conteúdo principal */
+.eva-wholesale-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.eva-wholesale-header {
+    margin-bottom: 0.5rem;
+}
+
+.eva-wholesale-page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--eva-black);
+    margin-bottom: 0.25rem;
+}
+
+.eva-wholesale-page-subtitle {
+    color: var(--eva-gray-700);
+    font-size: 0.95rem;
+}
+
+/* Cards */
+.eva-wholesale-card {
+    background: var(--eva-white);
+    border-radius: var(--eva-radius);
+    box-shadow: var(--eva-shadow);
+    padding: 1.25rem;
+}
+
+.eva-wholesale-card--warning {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.eva-wholesale-card--warning .eva-wholesale-title {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.eva-wholesale-card--warning .eva-wholesale-message {
+    color: var(--eva-gray-700);
+    margin-bottom: 1.5rem;
+}
+
+.eva-wholesale-card__title {
+    font-size: 1.125rem;
+    margin-bottom: 0.75rem;
+    color: var(--eva-black);
+}
+
+.eva-wholesale-card--highlight {
+    border-left: 4px solid var(--eva-primary);
+}
+
+.eva-wholesale-grid--cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.eva-wholesale-card--stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: var(--eva-transition);
+}
+
+.eva-wholesale-card--stat:hover {
+    box-shadow: var(--eva-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.eva-wholesale-stat__label {
+    font-size: 0.875rem;
+    color: var(--eva-gray-700);
+    margin-bottom: 0.5rem;
+}
+
+.eva-wholesale-stat__value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--eva-primary);
+}
+
+.eva-wholesale-stat__small {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--eva-gray-700);
+}
+
+/* Tabs */
+.eva-wholesale-tab {
+    display: none;
+    animation: fadeIn 0.25s ease-in-out;
+}
+
+.eva-wholesale-tab.is-active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tabelas */
+.eva-wholesale-table-wrap {
+    overflow-x: auto;
+}
+
+.eva-wholesale-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.eva-wholesale-table th,
+.eva-wholesale-table td {
+    padding: 0.875rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--eva-gray-300);
+    font-size: 0.95rem;
+}
+
+.eva-wholesale-table th {
+    font-weight: 700;
+    color: var(--eva-black);
+    background-color: var(--eva-gray-100);
+    position: sticky;
+    top: 0;
+}
+
+.eva-wholesale-table tr:last-child td {
+    border-bottom: none;
+}
+
+.eva-wholesale-table__actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Badges de status */
+.eva-wholesale-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--eva-white);
+}
+
+.eva-wholesale-status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+.eva-wholesale-status--processing { background-color: var(--eva-status-processing); color: var(--eva-black); }
+.eva-wholesale-status--paid { background-color: var(--eva-status-paid); }
+.eva-wholesale-status--shipped { background-color: var(--eva-status-shipped); }
+.eva-wholesale-status--delivered { background-color: var(--eva-status-delivered); }
+.eva-wholesale-status--cancelled { background-color: var(--eva-status-cancelled); }
+
+/* Botões */
+.eva-wholesale-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border: none;
+    border-radius: var(--eva-radius);
+    background-color: var(--eva-primary);
+    color: var(--eva-white);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--eva-transition);
+    text-decoration: none;
+}
+
+.eva-wholesale-btn:hover {
+    background-color: var(--eva-primary-dark);
+    box-shadow: var(--eva-shadow-hover);
+}
+
+.eva-wholesale-btn--small {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.eva-wholesale-btn--secondary {
+    background-color: var(--eva-gray-700);
+}
+
+.eva-wholesale-btn--outline {
+    background-color: transparent;
+    border: 2px solid var(--eva-primary);
+    color: var(--eva-primary);
+}
+
+.eva-wholesale-btn--outline:hover {
+    background-color: var(--eva-primary);
+    color: var(--eva-white);
+}
+
+.eva-wholesale-btn--disabled,
+.eva-wholesale-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Paginação */
+.eva-wholesale-pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.eva-wholesale-pagination button {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--eva-gray-300);
+    background-color: var(--eva-white);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--eva-gray-900);
+    transition: var(--eva-transition);
+}
+
+.eva-wholesale-pagination button:hover,
+.eva-wholesale-pagination button.is-active {
+    background-color: var(--eva-primary);
+    border-color: var(--eva-primary);
+    color: var(--eva-white);
+}
+
+/* Catálogo / Filtros */
+.eva-wholesale-card--filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.eva-wholesale-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.eva-wholesale-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--eva-gray-900);
+}
+
+.eva-wholesale-input,
+.eva-wholesale-select {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--eva-gray-300);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: var(--eva-gray-900);
+    background-color: var(--eva-white);
+    transition: var(--eva-transition);
+    width: 100%;
+}
+
+.eva-wholesale-input:focus,
+.eva-wholesale-select:focus {
+    outline: none;
+    border-color: var(--eva-primary);
+    box-shadow: 0 0 0 3px var(--eva-primary-light);
+}
+
+.eva-wholesale-input:disabled {
+    background-color: var(--eva-gray-100);
+    color: var(--eva-gray-500);
+    cursor: not-allowed;
+}
+
+.eva-wholesale-product-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.eva-wholesale-product {
+    background: var(--eva-white);
+    border-radius: var(--eva-radius);
+    box-shadow: var(--eva-shadow);
+    overflow: hidden;
+    transition: var(--eva-transition);
+    display: flex;
+    flex-direction: column;
+}
+
+.eva-wholesale-product:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--eva-shadow-hover);
+}
+
+.eva-wholesale-product__image {
+    aspect-ratio: 1 / 1;
+    background-color: var(--eva-gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.eva-wholesale-product__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.eva-wholesale-product__info {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 0.5rem;
+}
+
+.eva-wholesale-product__name {
+    font-weight: 700;
+    color: var(--eva-black);
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.eva-wholesale-product__prices {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.eva-wholesale-product__price-wholesale {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--eva-primary);
+}
+
+.eva-wholesale-product__price-retail {
+    font-size: 0.95rem;
+    color: var(--eva-gray-500);
+    text-decoration: line-through;
+}
+
+.eva-wholesale-product__discount {
+    background-color: var(--eva-primary);
+    color: var(--eva-white);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+}
+
+.eva-wholesale-product__actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.eva-wholesale-product__qty {
+    width: 70px;
+    text-align: center;
+    padding: 0.5rem;
+    border: 1px solid var(--eva-gray-300);
+    border-radius: 8px;
+}
+
+.eva-wholesale-product__add {
+    flex: 1;
+}
+
+.eva-wholesale-loading,
+.eva-wholesale-empty {
+    text-align: center;
+    padding: 2rem;
+    color: var(--eva-gray-700);
+}
+
+/* Formulários */
+.eva-wholesale-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.eva-wholesale-form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.eva-wholesale-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.eva-wholesale-form__section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--eva-black);
+    border-bottom: 2px solid var(--eva-primary-light);
+    padding-bottom: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.eva-wholesale-form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.eva-wholesale-form-message {
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.eva-wholesale-form-message--success {
+    color: var(--eva-status-paid);
+}
+
+.eva-wholesale-form-message--error {
+    color: var(--eva-status-cancelled);
+}
+
+.eva-wholesale-inline-link {
+    color: var(--eva-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.eva-wholesale-inline-link:hover {
+    text-decoration: underline;
+}
+
+/* Gráfico */
+.eva-wholesale-chart {
+    width: 100%;
+    height: 300px;
+}
+
+/* Responsividade - Tablet */
+@media (min-width: 768px) {
+    .eva-wholesale-grid--cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .eva-wholesale-card--filters {
+        grid-template-columns: 2fr 1fr;
+    }
+
+    .eva-wholesale-product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .eva-wholesale-form-row--2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .eva-wholesale-form-row--3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .eva-wholesale-page-title {
+        font-size: 1.75rem;
+    }
+
+    .eva-wholesale-stat__value {
+        font-size: 1.75rem;
+    }
+}
+
+/* Responsividade - Desktop */
+@media (min-width: 1024px) {
+    .eva-wholesale-container {
+        grid-template-columns: 280px 1fr;
+    }
+
+    .eva-wholesale-sidebar {
+        position: sticky;
+        top: 2rem;
+        height: fit-content;
+    }
+
+    .eva-wholesale-nav {
+        flex-direction: column;
+    }
+
+    .eva-wholesale-nav__link {
+        flex: 1 1 auto;
+        justify-content: flex-start;
+    }
+
+    .eva-wholesale-grid--cards {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .eva-wholesale-product-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Acessibilidade: foco visível */
+.eva-wholesale-nav__link:focus,
+.eva-wholesale-btn:focus,
+.eva-wholesale-input:focus,
+.eva-wholesale-pagination button:focus {
+    outline: 2px solid var(--eva-primary-dark);
+    outline-offset: 2px;
+}
+
+/* Utilitários */
+.eva-wholesale-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+</style>
+
+<!-- ===== JAVASCRIPT VANILLA ES6+ ===== -->
+<script>
+(function () {
+    'use strict';
+
+    // =====================================================
+    // CONFIGURAÇÕES E UTILITÁRIOS
+    // =====================================================
+    const ajaxUrl = '<?php echo esc_url(admin_url('admin-ajax.php')); ?>';
+    const nonce = '<?php echo esc_attr(wp_create_nonce('eva_wholesale_nonce')); ?>';
+
+    const $ = (selector, context = document) => context.querySelector(selector);
+    const $$ = (selector, context = document) => Array.from(context.querySelectorAll(selector));
+
+    const formatCurrency = (value) => {
+        return new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        }).format(value);
+    };
+
+    const formatDate = (dateString) => {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('pt-BR');
+    };
+
+    const debounce = (fn, delay = 300) => {
+        let timer;
+        return (...args) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn.apply(this, args), delay);
+        };
+    };
+
+    const showMessage = (element, message, type = 'success') => {
+        element.textContent = message;
+        element.className = `eva-wholesale-form-message eva-wholesale-form-message--${type}`;
+    };
+
+    // =====================================================
+    // 1. NAVEGAÇÃO POR ABAS VIA HASH
+    // =====================================================
+    const tabs = {
+        dashboard: $('#tab-dashboard'),
+        pedidos: $('#tab-pedidos'),
+        catalogo: $('#tab-catalogo'),
+        dados: $('#tab-dados'),
+        faturamento: $('#tab-faturamento')
+    };
+
+    const navLinks = $$('.eva-wholesale-nav__link');
+
+    const switchTab = (tabId) => {
+        if (!tabs[tabId]) tabId = 'dashboard';
+
+        Object.values(tabs).forEach(tab => {
+            tab.classList.remove('is-active');
+            tab.hidden = true;
+        });
+        tabs[tabId].classList.add('is-active');
+        tabs[tabId].hidden = false;
+
+        navLinks.forEach(link => {
+            const isActive = link.dataset.tab === tabId;
+            link.classList.toggle('is-active', isActive);
+            link.setAttribute('aria-selected', String(isActive));
+        });
+
+        // Carrega dados específicos da aba quando acessada
+        if (tabId === 'pedidos') loadOrders(1);
+        if (tabId === 'catalogo') loadCatalog();
+        if (tabId === 'faturamento') loadBilling();
+    };
+
+    const handleHash = () => {
+        const hash = window.location.hash.replace('#', '') || 'dashboard';
+        switchTab(hash);
+    };
+
+    window.addEventListener('hashchange', handleHash);
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (event) => {
+            event.preventDefault();
+            const tabId = link.dataset.tab;
+            history.pushState(null, '', `#${tabId}`);
+            switchTab(tabId);
+        });
+    });
+
+    // Links inline que trocam de aba
+    $$('[data-tab-trigger]').forEach(trigger => {
+        trigger.addEventListener('click', (event) => {
+            event.preventDefault();
+            const tabId = trigger.dataset.tabTrigger;
+            history.pushState(null, '', `#${tabId}`);
+            switchTab(tabId);
+        });
+    });
+
+    // Inicializa aba correta ao carregar
+    handleHash();
+
+    // =====================================================
+    // 2. PEDIDOS COM PAGINAÇÃO AJAX
+    // =====================================================
+    const ordersBody = $('#eva-orders-body');
+    const ordersPagination = $('#eva-orders-pagination');
+
+    const statusMap = {
+        'processing': { label: 'Processando', class: 'eva-wholesale-status--processing' },
+        'paid': { label: 'Pago', class: 'eva-wholesale-status--paid' },
+        'shipped': { label: 'Enviado', class: 'eva-wholesale-status--shipped' },
+        'delivered': { label: 'Entregue', class: 'eva-wholesale-status--delivered' },
+        'cancelled': { label: 'Cancelado', class: 'eva-wholesale-status--cancelled' }
+    };
+
+    const renderStatus = (status) => {
+        const normalized = status.toLowerCase().replace('wc-', '');
+        const data = statusMap[normalized] || { label: status, class: 'eva-wholesale-status--processing' };
+        return `<span class="eva-wholesale-status ${data.class}">${data.label}</span>`;
+    };
+
+    const renderOrders = (orders, currentPage, totalPages) => {
+        if (!orders || orders.length === 0) {
+            ordersBody.innerHTML = '<tr><td colspan="5" class="eva-wholesale-empty">Nenhum pedido encontrado.</td></tr>';
+            ordersPagination.innerHTML = '';
+            return;
+        }
+
+        ordersBody.innerHTML = orders.map(order => `
+            <tr>
+                <td>#${order.id}</td>
+                <td>${formatDate(order.date)}</td>
+                <td>${order.total_formatted}</td>
+                <td>${renderStatus(order.status)}</td>
+                <td class="eva-wholesale-table__actions">
+                    <a href="${order.view_url}" class="eva-wholesale-btn eva-wholesale-btn--small eva-wholesale-btn--secondary">Detalhes</a>
+                    <button type="button" class="eva-wholesale-btn eva-wholesale-btn--small eva-wholesale-repeat-order" data-order-id="${order.id}">Repetir</button>
+                </td>
+            </tr>
+        `).join('');
+
+        // Paginação
+        let paginationHtml = '';
+        for (let i = 1; i <= totalPages; i++) {
+            paginationHtml += `
+                <button type="button" class="${i === currentPage ? 'is-active' : ''}" data-page="${i}">${i}</button>
+            `;
+        }
+        ordersPagination.innerHTML = paginationHtml;
+
+        $$('button[data-page]', ordersPagination).forEach(btn => {
+            btn.addEventListener('click', () => loadOrders(parseInt(btn.dataset.page, 10)));
+        });
+
+        $$('.eva-wholesale-repeat-order', ordersBody).forEach(btn => {
+            btn.addEventListener('click', () => repeatOrder(btn.dataset.orderId));
+        });
+    };
+
+    const loadOrders = async (page = 1) => {
+        ordersBody.innerHTML = '<tr><td colspan="5" class="eva-wholesale-loading">Carregando pedidos...</td></tr>';
+        try {
+            const formData = new FormData();
+            formData.append('action', 'eva_get_wholesale_orders');
+            formData.append('nonce', nonce);
+            formData.append('page', page);
+            formData.append('per_page', 10);
+
+            const response = await fetch(ajaxUrl, { method: 'POST', body: formData });
+            const data = await response.json();
+
+            if (!data.success) throw new Error(data.data?.message || 'Erro ao carregar pedidos.');
+
+            renderOrders(data.data.orders, data.data.page, data.data.total_pages);
+        } catch (error) {
+            ordersBody.innerHTML = `<tr><td colspan="5" class="eva-wholesale-form-message--error">${error.message}</td></tr>`;
+        }
+    };
+
+    const repeatOrder = async (orderId) => {
+        if (!confirm('Deseja repetir este pedido?')) return;
+        try {
+            const formData = new FormData();
+            formData.append('action', 'eva_repeat_wholesale_order');
+            formData.append('nonce', nonce);
+            formData.append('order_id', orderId);
+
+            const response = await fetch(ajaxUrl, { method: 'POST', body: formData });
+            const data = await response.json();
+
+            if (!data.success) throw new Error(data.data?.message || 'Erro ao repetir pedido.');
+
+            alert('Itens adicionados ao carrinho!');
+            window.location.href = data.data.cart_url || '/carrinho';
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+
+    // =====================================================
+    // 3. CATÁLOGO COM FILTRO E ADIÇÃO AO CARRINHO AJAX
+    // =====================================================
+    const catalogGrid = $('#eva-catalog-grid');
+    const catalogSearch = $('#eva-catalog-search');
+    const catalogCategory = $('#eva-catalog-category');
+
+    const renderCatalog = (products) => {
+        if (!products || products.length === 0) {
+            catalogGrid.innerHTML = '<p class="eva-wholesale-empty">Nenhum produto encontrado.</p>';
+            return;
+        }
+
+        catalogGrid.innerHTML = products.map(product => `
+            <article class="eva-wholesale-product" data-product-id="${product.id}">
+                <div class="eva-wholesale-product__image">
+                    <img src="${product.image}" alt="${product.name}" loading="lazy">
+                </div>
+                <div class="eva-wholesale-product__info">
+                    <h3 class="eva-wholesale-product__name">${product.name}</h3>
+                    <div class="eva-wholesale-product__prices">
+                        <span class="eva-wholesale-product__price-wholesale">${product.wholesale_price}</span>
+                        <span class="eva-wholesale-product__price-retail">${product.retail_price}</span>
+                        <span class="eva-wholesale-product__discount">-${product.discount}%</span>
+                    </div>
+                    <div class="eva-wholesale-product__actions">
+                        <input type="number" class="eva-wholesale-product__qty" value="1" min="1" max="100" aria-label="Quantidade">
+                        <button type="button" class="eva-wholesale-btn eva-wholesale-product__add eva-wholesale-add-to-cart" data-product-id="${product.id}">Adicionar</button>
+                    </div>
+                </div>
+            </article>
+        `).join('');
+
+        $$('.eva-wholesale-add-to-cart', catalogGrid).forEach(btn => {
+            btn.addEventListener('click', () => addToCart(btn));
+        });
+    };
+
+    const loadCatalog = async () => {
+        catalogGrid.innerHTML = '<p class="eva-wholesale-loading">Carregando catálogo...</p>';
+        try {
+            const formData = new FormData();
+            formData.append('action', 'eva_get_wholesale_catalog');
+            formData.append('nonce', nonce);
+            formData.append('search', catalogSearch ? catalogSearch.value.trim() : '');
+            formData.append('category', catalogCategory ? catalogCategory.value : '');
+
+            const response = await fetch(ajaxUrl, { method: 'POST', body: formData });
+            const data = await response.json();
+
+            if (!data.success) throw new Error(data.data?.message || 'Erro ao carregar catálogo.');
+
+            renderCatalog(data.data.products);
+        } catch (error) {
+            catalogGrid.innerHTML = `<p class="eva-wholesale-form-message--error">${error.message}</p>`;
+        }
+    };
+
+    if (catalogSearch) {
+        catalogSearch.addEventListener('input', debounce(() => loadCatalog(), 400));
+    }
+    if (catalogCategory) {
+        catalogCategory.addEventListener('change', () => loadCatalog());
+    }
+
+    const addToCart = async (btn) => {
+        const productId = btn.dataset.productId;
+        const qtyInput = btn.parentElement.querySelector('.eva-wholesale-product__qty');
+        const quantity = parseInt(qtyInput.value, 10) || 1;
+
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Adicionando...';
+
+        try {
+            const formData = new FormData();
+            formData.append('action', 'eva_add_wholesale_to_cart');
+            formData.append('nonce', nonce);
+            formData.append('product_id', productId);
+            formData.append('quantity', quantity);
+
+            const response = await fetch(ajaxUrl, { method: 'POST', body: formData });
+            const data = await response.json();
+
+            if (!data.success) throw new Error(data.data?.message || 'Erro ao adicionar ao carrinho.');
+
+            btn.textContent = 'Adicionado!';
+            btn.classList.add('eva-wholesale-btn--outline');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('eva-wholesale-btn--outline');
+            }, 2000);
+        } catch (error) {
+            alert(error.message);
+            btn.textContent = originalText;
+        } finally {
+            btn.disabled = false;
+        }
+    };
+
+    // =====================================================
+    // 4. MÁSCARAS DE INPUT
+    // =====================================================
+    const applyMask = (input, maskFn) => {
+        if (!input) return;
+        input.addEventListener('input', () => {
+            input.value = maskFn(input.value);
+        });
+    };
+
+    const cnpjMask = (value) => {
+        return value
+            .replace(/\D/g, '')
+            .replace(/^(\d{2})(\d)/, '$1.$2')
+            .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+            .replace(/\.(\d{3})(\d)/, '.$1/$2')
+            .replace(/(\d{4})(\d)/, '$1-$2')
+            .substring(0, 18);
+    };
+
+    const cepMask = (value) => {
+        return value
+            .replace(/\D/g, '')
+            .replace(/^(\d{5})(\d)/, '$1-$2')
+            .substring(0, 9);
+    };
+
+    const phoneMask = (value) => {
+        return value
+            .replace(/\D/g, '')
+            .replace(/^(\d{2})(\d)/, '($1) $2')
+            .replace(/\((\d{2})\) (\d{5})(\d)/, '($1) $2-$3')
+            .substring(0, 15);
+    };
+
+    applyMask($('#eva-cnpj'), cnpjMask);
+    applyMask($('#eva-cep'), cepMask);
+    applyMask($('#eva-telefone'), phoneMask);
+
+    // =====================================================
+    // 5. FORMULÁRIO DE DADOS CADASTRAIS
+    // =====================================================
+    const profileForm = $('#eva-profile-form');
+
+    if (profileForm) {
+        profileForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const password = $('#eva-password').value;
+            const passwordConfirm = $('#eva-password-confirm').value;
+            const messageEl = $('#eva-profile-message');
+
+            // Validação básica
+            if (password && password !== passwordConfirm) {
+                showMessage(messageEl, 'As senhas não coincidem.', 'error');
+                return;
+            }
+
+            if (password && password.length < 6) {
+                showMessage(messageEl, 'A senha deve ter pelo menos 6 caracteres.', 'error');
+                return;
+            }
+
+            const submitBtn = profileForm.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Salvando...';
+
+            try {
+                const formData = new FormData(profileForm);
+                formData.append('action', 'eva_update_wholesale_profile');
+                formData.append('nonce', nonce);
+
+                const response = await fetch(ajaxUrl, { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (!data.success) throw new Error(data.data?.message || 'Erro ao salvar dados.');
+
+                showMessage(messageEl, 'Dados atualizados com sucesso!', 'success');
+                $('#eva-password').value = '';
+                $('#eva-password-confirm').value = '';
+            } catch (error) {
+                showMessage(messageEl, error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Salvar Alterações';
+            }
+        });
+
+        // Confirmação ao alterar senha
+        $('#eva-password').addEventListener('focus', () => {
+            if (!this?.dataset?.confirmed) {
+                // alert apenas na primeira interação, se desejado
+            }
+        });
+    }
+
+    // =====================================================
+    // 6. FATURAMENTO / GRÁFICO E RELATÓRIO
+    // =====================================================
+    const billingBody = $('#eva-billing-body');
+    const reportBtn = $('#eva-request-report');
+    const reportMessage = $('#eva-report-message');
+
+    const drawChart = (labels, values) => {
+        const canvas = $('#eva-billing-chart');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width;
+        const height = canvas.height;
+        const padding = 40;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const maxValue = Math.max(...values, 1);
+        const chartWidth = width - padding * 2;
+        const chartHeight = height - padding * 2;
+        const barWidth = (chartWidth / values.length) * 0.6;
+        const gap = (chartWidth / values.length) * 0.4;
+
+        // Eixos
+        ctx.beginPath();
+        ctx.strokeStyle = '#d1d1d1';
+        ctx.moveTo(padding, padding);
+        ctx.lineTo(padding, height - padding);
+        ctx.lineTo(width - padding, height - padding);
+        ctx.stroke();
+
+        // Barras
+        values.forEach((value, index) => {
+            const x = padding + index * (barWidth + gap) + gap / 2;
+            const barHeight = (value / maxValue) * chartHeight;
+            const y = height - padding - barHeight;
+
+            ctx.fillStyle = '#d6336c';
+            ctx.fillRect(x, y, barWidth, barHeight);
+
+            // Label do valor
+            ctx.fillStyle = '#1a1a1a';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(formatCurrency(value), x + barWidth / 2, y - 8);
+
+            // Label do mês
+            ctx.fillText(labels[index], x + barWidth / 2, height - padding + 16);
+        });
+    };
+
+    const loadBilling = async () => {
+        try {
+            const formData = new FormData();
+            formData.append('action', 'eva_get_wholesale_billing');
+            formData.append('nonce', nonce);
+
+            const response = await fetch(ajaxUrl, { method: 'POST', body: formData });
+            const data = await response.json();
+
+            if (!data.success) throw new Error(data.data?.message || 'Erro ao carregar faturamento.');
+
+            const rows = data.data.months;
+            billingBody.innerHTML = rows.map(row => `
+                <tr>
+                    <td>${row.month}</td>
+                    <td>${row.order_count}</td>
+                    <td>${formatCurrency(row.total)}</td>
+                    <td>${formatCurrency(row.discount)}</td>
+                    <td>${formatCurrency(row.net)}</td>
+                </tr>
+            `).join('');
+
+            drawChart(rows.map(r => r.month), rows.map(r => r.total));
+        } catch (error) {
+            billingBody.innerHTML = `<tr><td colspan="5" class="eva-wholesale-form-message--error">${error.message}</td></tr>`;
+        }
+    };
+
+    if (reportBtn) {
+        reportBtn.addEventListener('click', async () => {
+            reportBtn.disabled = true;
+            reportBtn.textContent = 'Gerando PDF...';
+            try {
+                const formData = new FormData();
+                formData.append('action', 'eva_generate_wholesale_report');
+                formData.append('nonce', nonce);
+
+                const response = await fetch(ajaxUrl, { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (!data.success) throw new Error(data.data?.message || 'Erro ao gerar relatório.');
+
+                window.open(data.data.pdf_url, '_blank');
+                showMessage(reportMessage, 'Relatório gerado com sucesso!', 'success');
+            } catch (error) {
+                showMessage(reportMessage, error.message, 'error');
+            } finally {
+                reportBtn.disabled = false;
+                reportBtn.textContent = 'Solicitar Relatório Completo (PDF)';
+            }
+        });
+    }
+})();
+</script>
+
+<?php
+get_footer();
+
+/*
+ =========================================================
+ SNIPPETS RECOMENDADOS PARA functions.php DO TEMA
+ =========================================================
+
+ Copie e cole os trechos abaixo no functions.php ativo do tema
+ filho para ativar os endpoints AJAX, o role e o redirect.
+
+ ---------------------------------------------------------
+ 1) REGISTRAR ROLE 'wholesale_customer'
+ ---------------------------------------------------------
+ add_role(
+     'wholesale_customer',
+     'Cliente Atacado',
+     [
+         'read'         => true,
+         'edit_posts'   => false,
+         'delete_posts' => false,
+         'upload_files' => true,
+     ]
+ );
+
+ // Garantir que 'wholesale_customer' possa editar produtos próprios.
+ add_filter('map_meta_cap', function ($caps, $cap, $user_id, $args) {
+     if ($cap === 'edit_product') {
+         $user = get_userdata($user_id);
+         if ($user && in_array('wholesale_customer', $user->roles, true)) {
+             return ['do_not_allow'];
+         }
+     }
+     return $caps;
+ }, 10, 4);
+
+ ---------------------------------------------------------
+ 2) SHORTCODE [eva_area_lojista]
+ ---------------------------------------------------------
+ add_shortcode('eva_area_lojista', function () {
+     ob_start();
+     get_template_part('page-area-lojista');
+     return ob_get_clean();
+ });
+
+ ---------------------------------------------------------
+ 3) ENDPOINT AJAX - LISTAR PEDIDOS
+ ---------------------------------------------------------
+ add_action('wp_ajax_eva_get_wholesale_orders', function () {
+     check_ajax_referer('eva_wholesale_nonce', 'nonce');
+
+     if (!current_user_can('read')) {
+         wp_send_json_error(['message' => 'Acesso negado.'], 403);
+     }
+
+     $user_id  = get_current_user_id();
+     $page     = max(1, intval($_POST['page'] ?? 1));
+     $per_page = max(1, min(50, intval($_POST['per_page'] ?? 10)));
+
+     $args = [
+         'customer_id' => $user_id,
+         'status'      => ['wc-processing', 'wc-on-hold', 'wc-completed', 'wc-shipped', 'wc-delivered', 'wc-cancelled'],
+         'limit'       => $per_page,
+         'page'        => $page,
+         'orderby'     => 'date_created',
+         'order'       => 'DESC',
+     ];
+
+     $orders = wc_get_orders($args);
+     $total  = wc_get_orders(array_merge($args, ['limit' => -1, 'paginate' => true]))->total ?? count($orders);
+     $total_pages = max(1, ceil($total / $per_page));
+
+     $data = array_map(function (WC_Order $order) {
+         return [
+             'id'             => $order->get_order_number(),
+             'date'           => $order->get_date_created()->date('Y-m-d H:i:s'),
+             'total'          => (float) $order->get_total(),
+             'total_formatted'=> $order->get_formatted_order_total(),
+             'status'         => $order->get_status(),
+             'view_url'       => $order->get_view_order_url(),
+         ];
+     }, $orders);
+
+     wp_send_json_success([
+         'orders'     => $data,
+         'page'       => $page,
+         'total_pages'=> $total_pages,
+     ]);
+ });
+
+ ---------------------------------------------------------
+ 4) ENDPOINT AJAX - FILTRAR CATÁLOGO
+ ---------------------------------------------------------
+ add_action('wp_ajax_eva_get_wholesale_catalog', function () {
+     check_ajax_referer('eva_wholesale_nonce', 'nonce');
+
+     if (!current_user_can('read')) {
+         wp_send_json_error(['message' => 'Acesso negado.'], 403);
+     }
+
+     $search   = sanitize_text_field($_POST['search'] ?? '');
+     $category = intval($_POST['category'] ?? 0);
+
+     $args = [
+         'status'       => 'publish',
+         'limit'        => 24,
+         'stock_status' => 'instock',
+     ];
+
+     if ($search) {
+         $args['s'] = $search;
+     }
+     if ($category) {
+         $args['category'] = [$category];
+     }
+
+     $products = wc_get_products($args);
+     $data = [];
+
+     foreach ($products as $product) {
+         $regular = (float) $product->get_regular_price();
+         $sale    = (float) $product->get_sale_price() ?: $regular;
+         $wholesale = $sale * 0.85; // exemplo de desconto B2B 15%
+         $discount  = $regular ? round((($regular - $wholesale) / $regular) * 100) : 0;
+
+         $data[] = [
+             'id'              => $product->get_id(),
+             'name'            => $product->get_name(),
+             'image'           => wp_get_attachment_url($product->get_image_id()) ?: wc_placeholder_img_src(),
+             'wholesale_price' => wc_price($wholesale),
+             'retail_price'    => wc_price($regular),
+             'discount'        => $discount,
+         ];
+     }
+
+     wp_send_json_success(['products' => $data]);
+ });
+
+ ---------------------------------------------------------
+ 5) ENDPOINT AJAX - ADICIONAR AO CARRINHO
+ ---------------------------------------------------------
+ add_action('wp_ajax_eva_add_wholesale_to_cart', function () {
+     check_ajax_referer('eva_wholesale_nonce', 'nonce');
+
+     if (!current_user_can('read')) {
+         wp_send_json_error(['message' => 'Acesso negado.'], 403);
+     }
+
+     $product_id = intval($_POST['product_id'] ?? 0);
+     $quantity   = max(1, intval($_POST['quantity'] ?? 1));
+
+     $product = wc_get_product($product_id);
+     if (!$product) {
+         wp_send_json_error(['message' => 'Produto não encontrado.'], 404);
+     }
+
+     $added = WC()->cart->add_to_cart($product_id, $quantity);
+     if (!$added) {
+         wp_send_json_error(['message' => 'Não foi possível adicionar ao carrinho.'], 500);
+     }
+
+     wp_send_json_success([
+         'message'  => 'Produto adicionado.',
+         'cart_url' => wc_get_cart_url(),
+     ]);
+ });
+
+ ---------------------------------------------------------
+ 6) ENDPOINT AJAX - ATUALIZAR DADOS CADASTRAIS
+ ---------------------------------------------------------
+ add_action('wp_ajax_eva_update_wholesale_profile', function () {
+     check_ajax_referer('eva_update_wholesale_profile', 'eva_profile_nonce');
+
+     if (!current_user_can('read')) {
+         wp_send_json_error(['message' => 'Acesso negado.'], 403);
+     }
+
+     $user_id = get_current_user_id();
+
+     $fields = [
+         'razao_social', 'cnpj', 'inscricao_estadual', 'cep', 'rua',
+         'numero', 'complemento', 'bairro', 'cidade', 'estado', 'telefone'
+     ];
+
+     foreach ($fields as $field) {
+         $value = sanitize_text_field($_POST[$field] ?? '');
+         update_user_meta($user_id, $field, $value);
+     }
+
+     if (!empty($_POST['password'])) {
+         $password = sanitize_text_field($_POST['password']);
+         if (strlen($password) < 6) {
+             wp_send_json_error(['message' => 'Senha muito curta.'], 400);
+         }
+         wp_set_password($password, $user_id);
+     }
+
+     wp_send_json_success(['message' => 'Dados atualizados com sucesso.']);
+ });
+
+ ---------------------------------------------------------
+ 7) ENDPOINT AJAX - FATURAMENTO MENSAL
+ ---------------------------------------------------------
+ add_action('wp_ajax_eva_get_wholesale_billing', function () {
+     check_ajax_referer('eva_wholesale_nonce', 'nonce');
+
+     if (!current_user_can('read')) {
+         wp_send_json_error(['message' => 'Acesso negado.'], 403);
+     }
+
+     $user_id = get_current_user_id();
+     $months = [];
+
+     for ($i = 5; $i >= 0; $i--) {
+         $date = new DateTime("first day of -{$i} month");
+         $start = $date->format('Y-m-d 00:00:00');
+         $end   = (clone $date)->modify('last day of this month')->format('Y-m-d 23:59:59');
+
+         $orders = wc_get_orders([
+             'customer_id'  => $user_id,
+             'status'       => ['wc-completed', 'wc-processing', 'wc-shipped', 'wc-delivered'],
+             'limit'        => -1,
+             'date_created' => $start . '...' . $end,
+         ]);
+
+         $total = 0.0;
+         foreach ($orders as $order) {
+             $total += (float) $order->get_total();
+         }
+
+         $months[] = [
+             'month'       => $date->format('m/Y'),
+             'order_count' => count($orders),
+             'total'       => $total,
+             'discount'    => 0,
+             'net'         => $total,
+         ];
+     }
+
+     wp_send_json_success(['months' => $months]);
+ });
+
+ ---------------------------------------------------------
+ 8) ENDPOINT AJAX - GERAR RELATÓRIO PDF
+ ---------------------------------------------------------
+ add_action('wp_ajax_eva_generate_wholesale_report', function () {
+     check_ajax_referer('eva_wholesale_nonce', 'nonce');
+
+     if (!current_user_can('read')) {
+         wp_send_json_error(['message' => 'Acesso negado.'], 403);
+     }
+
+     // Requer uma biblioteca de PDF instalada (ex: dompdf, mPDF ou TCPDF).
+     // Aqui apenas simulamos o retorno de uma URL de PDF.
+     $pdf_url = add_query_arg([
+         'eva_report' => 'wholesale',
+         'user'       => get_current_user_id(),
+     ], home_url('/relatorio-lojista.pdf'));
+
+     wp_send_json_success(['pdf_url' => $pdf_url]);
+ });
+
+ ---------------------------------------------------------
+ 9) REDIRECIONAR APÓS LOGIN
+ ---------------------------------------------------------
+ add_action('wp_login', function ($user_login, WP_User $user) {
+     if (in_array('wholesale_customer', $user->roles, true)) {
+         wp_safe_redirect(home_url('/area-lojista'));
+         exit;
+     }
+ }, 10, 2);
+*/
+?>

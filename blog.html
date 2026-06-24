@@ -1,0 +1,533 @@
+<!-- FILE: blog.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog | Eva Shoes NS</title>
+  <meta name="description" content="Blog da Eva Shoes NS com dicas de moda, lançamentos e promoções de calçados femininos.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/main.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background: #fff; padding-top: 70px; }
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    .header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.08); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: #c2185b; }
+    .nav-list { display: flex; gap: 1.5rem; }
+    .menu-toggle { display: none; font-size: 1.5rem; color: #333; }
+    .breadcrumb { background: #f8f8f8; padding: 1rem 5%; font-size: 0.9rem; color: #666; }
+    .breadcrumb a { color: #c2185b; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem 5%; display: grid; grid-template-columns: 1fr 320px; gap: 2rem; }
+    .section-title { font-size: 2rem; color: #c2185b; margin-bottom: 1.5rem; }
+    .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .blog-card { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.3s; }
+    .blog-card:hover { transform: translateY(-4px); }
+    .blog-card img { width: 100%; height: 180px; object-fit: cover; }
+    .blog-card-content { padding: 1.2rem; }
+    .blog-card-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #888; margin-bottom: 0.6rem; }
+    .blog-card-category { color: #c2185b; font-weight: 600; }
+    .blog-card h3 { font-size: 1.1rem; margin-bottom: 0.6rem; color: #222; }
+    .blog-card p { font-size: 0.95rem; color: #555; margin-bottom: 1rem; }
+    .btn { display: inline-block; padding: 0.6rem 1.2rem; background: #c2185b; color: #fff; border-radius: 4px; font-size: 0.9rem; transition: background 0.3s; }
+    .btn:hover { background: #a3144b; }
+    .sidebar { background: #fafafa; padding: 1.5rem; border-radius: 8px; height: fit-content; }
+    .sidebar h3 { font-size: 1.1rem; margin-bottom: 1rem; color: #222; }
+    .sidebar ul li { padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+    .sidebar ul li a { color: #555; transition: color 0.3s; }
+    .sidebar ul li a:hover { color: #c2185b; }
+    .footer { background: #222; color: #fff; padding: 2rem 5%; margin-top: 3rem; text-align: center; }
+    .footer p { font-size: 0.9rem; color: #aaa; }
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .nav-list { display: none; position: absolute; top: 70px; right: 5%; flex-direction: column; background: #fff; padding: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px; }
+      .nav-list.active { display: flex; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">Eva Shoes NS</a>
+    <nav>
+      <ul class="nav-list" id="navList">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="account.html">Minha Conta</a></li>
+      </ul>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu"><i class="fas fa-bars"></i></button>
+  </header>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> <span>/</span> Blog
+  </div>
+
+  <main class="container">
+    <section class="reveal">
+      <h1 class="section-title">Blog Eva Shoes NS</h1>
+      <div class="blog-grid">
+        <article class="blog-card">
+          <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600&auto=format&fit=crop" alt="Sapatos femininos na primavera">
+          <div class="blog-card-content">
+            <div class="blog-card-meta"><span class="blog-card-category">Moda</span><span>12/01/2026</span></div>
+            <h3>Tendências de calçados para a primavera</h3>
+            <p>Descubra as cores, modelos e texturas que vão dominar a temporada.</p>
+            <a href="#post-1" class="btn">Ler mais</a>
+          </div>
+        </article>
+        <article class="blog-card">
+          <img src="https://images.unsplash.com/photo-1596703263926-eb0762ee17e4?w=600&auto=format&fit=crop" alt="Scarpin elegante">
+          <div class="blog-card-content">
+            <div class="blog-card-meta"><span class="blog-card-category">Dicas</span><span>10/01/2026</span></div>
+            <h3>Como escolher o scarpin perfeito</h3>
+            <p>Dicas de salto, bico e material para conforto e estilo no dia a dia.</p>
+            <a href="#post-2" class="btn">Ler mais</a>
+          </div>
+        </article>
+        <article class="blog-card">
+          <img src="https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=600&auto=format&fit=crop" alt="Tênis casual">
+          <div class="blog-card-content">
+            <div class="blog-card-meta"><span class="blog-card-category">Lançamentos</span><span>08/01/2026</span></div>
+            <h3>Nova coleção de tênis casual</h3>
+            <p>Conforto e modernidade para seus looks do dia a dia.</p>
+            <a href="#post-3" class="btn">Ler mais</a>
+          </div>
+        </article>
+        <article class="blog-card">
+          <img src="https://images.unsplash.com/photo-1603808033192-082d6919d3e1?w=600&auto=format&fit=crop" alt="Sandálias de verão">
+          <div class="blog-card-content">
+            <div class="blog-card-meta"><span class="blog-card-category">Promoções</span><span>05/01/2026</span></div>
+            <h3>Promoção de verão: sandálias com até 40% off</h3>
+            <p>Aproveite os descontos especiais para renovar o seu guarda-roupa.</p>
+            <a href="#post-4" class="btn">Ler mais</a>
+          </div>
+        </article>
+        <article class="blog-card">
+          <img src="https://images.unsplash.com/photo-1603252109303-2751441dd157?w=600&auto=format&fit=crop" alt="Bota de inverno">
+          <div class="blog-card-content">
+            <div class="blog-card-meta"><span class="blog-card-category">Dicas</span><span>02/01/2026</span></div>
+            <h3>Cuidados essenciais para suas botas de couro</h3>
+            <p>Prolongue a vida útil dos seus calçados com essas dicas simples.</p>
+            <a href="#post-5" class="btn">Ler mais</a>
+          </div>
+        </article>
+        <article class="blog-card">
+          <img src="https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=600&auto=format&fit=crop" alt="Rasteirinhas confortáveis">
+          <div class="blog-card-content">
+            <div class="blog-card-meta"><span class="blog-card-category">Lançamentos</span><span>30/12/2025</span></div>
+            <h3>Rasteirinhas que combinam com tudo</h3>
+            <p>Modelos versáteis para quem busca praticidade sem abrir mão do estilo.</p>
+            <a href="#post-6" class="btn">Ler mais</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="sidebar reveal">
+      <h3>Categorias</h3>
+      <ul>
+        <li><a href="#moda"><i class="fas fa-tag"></i> Moda</a></li>
+        <li><a href="#dicas"><i class="fas fa-lightbulb"></i> Dicas</a></li>
+        <li><a href="#lancamentos"><i class="fas fa-star"></i> Lançamentos</a></li>
+        <li><a href="#promocoes"><i class="fas fa-percent"></i> Promoções</a></li>
+      </ul>
+      <h3 style="margin-top:1.5rem">Posts Recentes</h3>
+      <ul>
+        <li><a href="#post-1">Tendências de calçados para a primavera</a></li>
+        <li><a href="#post-2">Como escolher o scarpin perfeito</a></li>
+        <li><a href="#post-3">Nova coleção de tênis casual</a></li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Eva Shoes NS. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const navList = document.getElementById('navList');
+    if (menuToggle && navList) {
+      menuToggle.addEventListener('click', () => navList.classList.toggle('active'));
+    }
+  </script>
+</body>
+</html>
+
+<!-- FILE: faq.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perguntas Frequentes | Eva Shoes NS</title>
+  <meta name="description" content="Tire suas dúvidas sobre pedidos, trocas, produtos, pagamento e entrega na Eva Shoes NS.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/main.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background: #fff; padding-top: 70px; }
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    .header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.08); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: #c2185b; }
+    .nav-list { display: flex; gap: 1.5rem; }
+    .menu-toggle { display: none; font-size: 1.5rem; color: #333; }
+    .breadcrumb { background: #f8f8f8; padding: 1rem 5%; font-size: 0.9rem; color: #666; }
+    .breadcrumb a { color: #c2185b; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 5%; }
+    .section-title { font-size: 2rem; color: #c2185b; margin-bottom: 0.5rem; }
+    .subtitle { color: #666; margin-bottom: 2rem; }
+    .faq-group { margin-bottom: 2rem; }
+    .faq-group h2 { font-size: 1.25rem; color: #222; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #c2185b; }
+    .faq-item { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 0.8rem; overflow: hidden; }
+    .faq-question { width: 100%; padding: 1rem 1.2rem; text-align: left; font-size: 1rem; font-weight: 600; color: #333; display: flex; justify-content: space-between; align-items: center; }
+    .faq-question:hover { color: #c2185b; }
+    .faq-question i { transition: transform 0.3s; color: #c2185b; }
+    .faq-item.active .faq-question i { transform: rotate(180deg); }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; padding: 0 1.2rem; color: #555; }
+    .faq-item.active .faq-answer { max-height: 300px; padding-bottom: 1rem; }
+    .footer { background: #222; color: #fff; padding: 2rem 5%; margin-top: 3rem; text-align: center; }
+    .footer p { font-size: 0.9rem; color: #aaa; }
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .nav-list { display: none; position: absolute; top: 70px; right: 5%; flex-direction: column; background: #fff; padding: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px; }
+      .nav-list.active { display: flex; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">Eva Shoes NS</a>
+    <nav>
+      <ul class="nav-list" id="navList">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="account.html">Minha Conta</a></li>
+      </ul>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu"><i class="fas fa-bars"></i></button>
+  </header>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> <span>/</span> FAQ
+  </div>
+
+  <main class="container">
+    <section class="reveal">
+      <h1 class="section-title">Perguntas Frequentes</h1>
+      <p class="subtitle">Encontre respostas rápidas sobre a Eva Shoes NS.</p>
+
+      <div class="faq-group">
+        <h2>Pedidos</h2>
+        <div class="faq-item">
+          <button class="faq-question">Como faço um pedido na Eva Shoes NS? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Escolha o modelo, selecione o tamanho e clique em "Comprar". Você pode finalizar o pedido como visitante ou criar uma conta para acompanhar suas compras.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Posso alterar ou cancelar meu pedido? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Caso o pedido ainda não tenha sido processado, entre em contato pelo WhatsApp ou e-mail. Após a faturação, não é possível alterar itens.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Como acompanho o status do meu pedido? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Acesse "Minha Conta" > "Meus Pedidos" para visualizar o status e o código de rastreio quando disponível.</div>
+        </div>
+      </div>
+
+      <div class="faq-group">
+        <h2>Trocas e Devoluções</h2>
+        <div class="faq-item">
+          <button class="faq-question">Qual é a política de troca? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Você tem até 7 dias após o recebimento para solicitar a troca por outro tamanho ou modelo, desde que o calçado esteja sem uso e na embalagem original.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Como solicito uma devolução? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Entre em contato com nosso atendimento, informe o número do pedido e o motivo. Enviamos as instruções de devolução por e-mail.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Quanto tempo leva para receber o reembolso? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Após aprovação da devolução, o reembolso é processado em até 10 dias úteis, conforme a forma de pagamento utilizada.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Posso trocar em uma loja física? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Atualmente as trocas são realizadas apenas pelo envio postal, com o frete por conta do cliente em caso de arrependimento.</div>
+        </div>
+      </div>
+
+      <div class="faq-group">
+        <h2>Produtos</h2>
+        <div class="faq-item">
+          <button class="faq-question">Como escolher o tamanho correto? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Consulte nossa tabela de medidas na página do produto. Recomendamos medir o comprimento do pé e comparar com a numeração indicada.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Os calçados são de couro legítimo? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Informamos o material de cada produto na descrição. Temos opções em couro legítimo, sintético e tecidos.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Como cuidar dos meus calçados? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Mantenha os calçados secos, limpe com flanela úmida e evite exposição direta ao sol. Use produtos específicos para cada material.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">O produto pode ter variação de cor? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">As cores podem variar levemente conforme a configuração do monitor e a iluminação das fotos.</div>
+        </div>
+      </div>
+
+      <div class="faq-group">
+        <h2>Pagamento</h2>
+        <div class="faq-item">
+          <button class="faq-question">Quais formas de pagamento são aceitas? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Aceitamos cartões de crédito, débito, boleto bancário e pix. Parcelamos em até 6x sem juros no cartão.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">O pagamento por boleto é confirmado em quanto tempo? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">A compensação do boleto pode levar até 2 dias úteis. Recomendamos o pix para confirmação imediata.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">O site é seguro para inserir dados do cartão? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Sim. Utilizamos criptografia SSL e processamento seguro através de gateway de pagamento certificado.</div>
+        </div>
+      </div>
+
+      <div class="faq-group">
+        <h2>Entrega</h2>
+        <div class="faq-item">
+          <button class="faq-question">Quais são as opções de envio? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Trabalhamos com Correios e transportadoras parceiras. O prazo e valor são calculados no carrinho com base no CEP.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Qual o prazo de entrega? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">O prazo varia conforme a localidade e modalidade escolhida. Em média, entregas no Sul do Brasil levam de 3 a 7 dias úteis.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Posso retirar o pedido pessoalmente? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Sim. Oferecemos retirada em nosso centro de distribuição em Novo Hamburgo/RS. Escolha essa opção no checkout.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">E se meu pedido não chegar dentro do prazo? <i class="fas fa-chevron-down"></i></button>
+          <div class="faq-answer">Entre em contato com nosso atendimento informando o número do pedido. Verificamos o rastreamento e providenciamos a solução.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Eva Shoes NS. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const navList = document.getElementById('navList');
+    if (menuToggle && navList) {
+      menuToggle.addEventListener('click', () => navList.classList.toggle('active'));
+    }
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => btn.parentElement.classList.toggle('active'));
+    });
+  </script>
+</body>
+</html>
+
+<!-- FILE: account.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Conta | Eva Shoes NS</title>
+  <meta name="description" content="Gerencie seus dados, pedidos, endereços e favoritos na conta Eva Shoes NS.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/main.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background: #f8f8f8; padding-top: 70px; }
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    .header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.08); z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: #c2185b; }
+    .nav-list { display: flex; gap: 1.5rem; }
+    .menu-toggle { display: none; font-size: 1.5rem; color: #333; }
+    .breadcrumb { background: #fff; padding: 1rem 5%; font-size: 0.9rem; color: #666; border-bottom: 1px solid #eee; }
+    .breadcrumb a { color: #c2185b; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem 5%; display: grid; grid-template-columns: 260px 1fr; gap: 2rem; }
+    .account-sidebar { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.05); height: fit-content; }
+    .account-sidebar h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #222; }
+    .account-sidebar ul li { padding: 0.7rem 0; border-bottom: 1px solid #f0f0f0; }
+    .account-sidebar ul li a { display: flex; align-items: center; gap: 0.6rem; color: #555; transition: color 0.3s; }
+    .account-sidebar ul li a:hover, .account-sidebar ul li.active a { color: #c2185b; font-weight: 600; }
+    .account-content { display: flex; flex-direction: column; gap: 2rem; }
+    .account-card { background: #fff; border-radius: 8px; padding: 1.8rem; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+    .account-card h2 { font-size: 1.25rem; color: #222; margin-bottom: 1.2rem; padding-bottom: 0.5rem; border-bottom: 2px solid #c2185b; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { font-size: 0.9rem; color: #555; margin-bottom: 0.4rem; font-weight: 600; }
+    .form-group input { padding: 0.7rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
+    .form-group input:focus { outline: none; border-color: #c2185b; }
+    .btn { display: inline-block; padding: 0.7rem 1.5rem; background: #c2185b; color: #fff; border-radius: 4px; font-size: 1rem; transition: background 0.3s; }
+    .btn:hover { background: #a3144b; }
+    .orders-table { width: 100%; border-collapse: collapse; }
+    .orders-table th, .orders-table td { padding: 0.9rem; text-align: left; border-bottom: 1px solid #eee; }
+    .orders-table th { background: #fafafa; font-weight: 600; color: #444; }
+    .orders-table td { color: #555; }
+    .status { padding: 0.3rem 0.7rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .status.delivered { background: #e8f5e9; color: #2e7d32; }
+    .status.shipped { background: #e3f2fd; color: #1565c0; }
+    .status.processing { background: #fff3e0; color: #e65100; }
+    .footer { background: #222; color: #fff; padding: 2rem 5%; margin-top: 3rem; text-align: center; }
+    .footer p { font-size: 0.9rem; color: #aaa; }
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .orders-table { display: block; overflow-x: auto; }
+      .nav-list { display: none; position: absolute; top: 70px; right: 5%; flex-direction: column; background: #fff; padding: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px; }
+      .nav-list.active { display: flex; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">Eva Shoes NS</a>
+    <nav>
+      <ul class="nav-list" id="navList">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="account.html">Minha Conta</a></li>
+      </ul>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu"><i class="fas fa-bars"></i></button>
+  </header>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> <span>/</span> Minha Conta
+  </div>
+
+  <main class="container">
+    <aside class="account-sidebar reveal">
+      <h2>Olá, Maria!</h2>
+      <ul>
+        <li class="active"><a href="#dados"><i class="fas fa-user"></i> Meus Dados</a></li>
+        <li><a href="#pedidos"><i class="fas fa-box"></i> Meus Pedidos</a></li>
+        <li><a href="#enderecos"><i class="fas fa-map-marker-alt"></i> Endereços</a></li>
+        <li><a href="#favoritos"><i class="fas fa-heart"></i> Favoritos</a></li>
+        <li><a href="login.html"><i class="fas fa-sign-out-alt"></i> Sair</a></li>
+      </ul>
+    </aside>
+
+    <div class="account-content">
+      <section class="account-card reveal" id="dados">
+        <h2>Meus Dados</h2>
+        <form>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nome">Nome completo</label>
+              <input type="text" id="nome" name="nome" value="Maria da Silva" required>
+            </div>
+            <div class="form-group">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" name="email" value="maria@email.com" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="telefone">Telefone</label>
+              <input type="tel" id="telefone" name="telefone" value="(51) 99999-8888" required>
+            </div>
+            <div class="form-group">
+              <label for="nascimento">Data de nascimento</label>
+              <input type="date" id="nascimento" name="nascimento" value="1990-05-15" required>
+            </div>
+          </div>
+          <button type="submit" class="btn"><i class="fas fa-save"></i> Salvar alterações</button>
+        </form>
+      </section>
+
+      <section class="account-card reveal" id="pedidos">
+        <h2>Últimos Pedidos</h2>
+        <div style="overflow-x:auto">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Pedido</th>
+                <th>Itens</th>
+                <th>Status</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>08/01/2026</td>
+                <td>#20260014</td>
+                <td>Scarpin Nude, Rasteirinha Branca</td>
+                <td><span class="status delivered">Entregue</span></td>
+                <td>R$ 259,80</td>
+              </tr>
+              <tr>
+                <td>02/01/2026</td>
+                <td>#20260009</td>
+                <td>Bota Cano Curto</td>
+                <td><span class="status shipped">Enviado</span></td>
+                <td>R$ 189,90</td>
+              </tr>
+              <tr>
+                <td>18/12/2025</td>
+                <td>#20259985</td>
+                <td>Tênis Casual Rosa</td>
+                <td><span class="status processing">Processando</span></td>
+                <td>R$ 149,90</td>
+              </tr>
+              <tr>
+                <td>05/12/2025</td>
+                <td>#20259942</td>
+                <td>Sandália Salto Grosso</td>
+                <td><span class="status delivered">Entregue</span></td>
+                <td>R$ 129,90</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2026 Eva Shoes NS. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const navList = document.getElementById('navList');
+    if (menuToggle && navList) {
+      menuToggle.addEventListener('click', () => navList.classList.toggle('active'));
+    }
+  </script>
+</body>
+</html>

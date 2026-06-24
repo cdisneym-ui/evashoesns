@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eva Shoes NS - Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --sidebar-width: 260px;
+      --sidebar-bg: #1f2937;
+      --sidebar-active: #2563eb;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: #fff;
+      position: fixed;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .logo {
+      padding: 24px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo i { color: #60a5fa; }
+
+    .menu { list-style: none; padding: 16px 0; flex: 1; }
+
+    .menu li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      color: #d1d5db;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .menu li a:hover,
+    .menu li a.active {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border-left: 4px solid var(--sidebar-active);
+    }
+
+    .menu li a.active { background: rgba(37,99,235,0.2); }
+
+    .sidebar-footer {
+      padding: 16px 24px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Main */
+    .main {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: calc(100% - var(--sidebar-width));
+    }
+
+    header {
+      background: var(--card);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .greeting h1 { font-size: 1.25rem; font-weight: 600; }
+    .greeting span { color: var(--muted); font-size: 0.875rem; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notification {
+      position: relative;
+      font-size: 1.1rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .notification .badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.65rem;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+    }
+
+    .profile span { font-weight: 500; font-size: 0.9rem; }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Content */
+    .content { padding: 28px; }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-card .label {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-card .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kpi-card .change {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #16a34a;
+    }
+
+    .kpi-card .change.neutral { color: var(--muted); }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .chart-card.full-width { grid-column: 1 / -1; }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .chart-title { font-weight: 600; font-size: 0.95rem; }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .chart-legend span { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .chart-wrapper { position: relative; height: 260px; }
+
+    /* Integrations */
+    .integrations-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .integration-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .integration-card .icon {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      color: #374151;
+    }
+
+    .integration-card .name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .integration-card .status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    .status.connected { background: #dcfce7; color: #166534; }
+    .status.pending { background: #fef3c7; color: #92400e; }
+
+    /* Table */
+    .table-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .badge-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    .badge-status.entregue { background: #dcfce7; color: #166534; }
+    .badge-status.enviado { background: #dbeafe; color: #1e40af; }
+    .badge-status.processando { background: #f3f4f6; color: #4b5563; }
+
+    /* Overlay for mobile sidebar */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .integrations-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; width: 100%; }
+      .menu-toggle { display: block; }
+      .overlay.show { display: block; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .integrations-grid { grid-template-columns: repeat(2, 1fr); }
+      header { padding: 14px 18px; }
+      .content { padding: 18px; }
+      .greeting h1 { font-size: 1rem; }
+      .profile span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <i class="fa-solid fa-shoe-prints"></i>
+      Eva Shoes NS
+    </div>
+    <ul class="menu">
+      <li><a href="#" class="active"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+      <li><a href="#"><i class="fa-solid fa-bag-shopping"></i> Pedidos</a></li>
+      <li><a href="#"><i class="fa-solid fa-box-open"></i> Produtos</a></li>
+      <li><a href="#"><i class="fa-solid fa-store"></i> Marketplaces</a></li>
+      <li><a href="#"><i class="fa-solid fa-warehouse"></i> Estoque</a></li>
+      <li><a href="#"><i class="fa-solid fa-file-invoice-dollar"></i> Relatórios</a></li>
+      <li><a href="#"><i class="fa-solid fa-gear"></i> Configurações</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      © 2025 Eva Shoes NS
+    </div>
+  </aside>
+
+  <div class="main">
+    <header>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+        <div class="greeting">
+          <h1>Olá, Claudisney</h1>
+          <span>Bem-vindo ao painel administrativo</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="notification">
+          <i class="fa-regular fa-bell"></i>
+          <span class="badge">3</span>
+        </div>
+        <div class="profile">
+          <img src="https://ui-avatars.com/api/?name=Claudisney&background=2563eb&color=fff" alt="Perfil" />
+          <span>Claudisney</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="label">Faturamento Total</div>
+          <div class="value">R$ 58.420,90</div>
+          <div class="change"><i class="fa-solid fa-arrow-trend-up"></i> +12% vs mês anterior</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Pedidos no mês</div>
+          <div class="value">847</div>
+          <div class="change"><i class="fa-solid fa-arrow-trend-up"></i> +8% vs mês anterior</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Ticket Médio</div>
+          <div class="value">R$ 68,97</div>
+          <div class="change"><i class="fa-solid fa-arrow-trend-up"></i> +5% vs mês anterior</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Marketplaces Ativos</div>
+          <div class="value">4 de 6</div>
+          <div class="change neutral">2 integrações pendentes</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-card full-width">
+          <div class="chart-header">
+            <div class="chart-title">Vendas últimos 7 dias por canal</div>
+            <div class="chart-legend">
+              <span><span class="dot" style="background:#2563eb"></span> Bling</span>
+              <span><span class="dot" style="background:#ea4335"></span> Google</span>
+              <span><span class="dot" style="background:#facc15"></span> Mercado Livre</span>
+              <span><span class="dot" style="background:#f97316"></span> Shopee</span>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="lineChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Distribuição por marketplace</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="pieChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Top 5 produtos mais vendidos</div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integrations -->
+      <h2 class="section-title">Status das Integrações</h2>
+      <div class="integrations-grid">
+        <div class="integration-card">
+          <div class="icon"><i class="fa-solid fa-cube"></i></div>
+          <div class="name">Bling</div>
+          <span class="status connected"><i class="fa-solid fa-check"></i> Conectado</span>
+        </div>
+        <div class="integration-card">
+          <div class="icon"><i class="fa-brands fa-google"></i></div>
+          <div class="name">Google</div>
+          <span class="status connected"><i class="fa-solid fa-check"></i> Conectado</span>
+        </div>
+        <div class="integration-card">
+          <div class="icon"><i class="fa-solid fa-handshake"></i></div>
+          <div class="name">Mercado Livre</div>
+          <span class="status connected"><i class="fa-solid fa-check"></i> Conectado</span>
+        </div>
+        <div class="integration-card">
+          <div class="icon"><i class="fa-solid fa-bag-shopping"></i></div>
+          <div class="name">Shopee</div>
+          <span class="status connected"><i class="fa-solid fa-check"></i> Conectado</span>
+        </div>
+        <div class="integration-card">
+          <div class="icon"><i class="fa-solid fa-truck-fast"></i></div>
+          <div class="name">TEMU</div>
+          <span class="status pending"><i class="fa-solid fa-clock"></i> Pendente</span>
+        </div>
+        <div class="integration-card">
+          <div class="icon"><i class="fa-solid fa-globe"></i></div>
+          <div class="name">Alibaba</div>
+          <span class="status pending"><i class="fa-solid fa-clock"></i> Pendente</span>
+        </div>
+      </div>
+
+      <!-- Orders Table -->
+      <h2 class="section-title">Últimos Pedidos</h2>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Pedido #</th>
+              <th>Canal</th>
+              <th>Produto</th>
+              <th>Valor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>15/10/2025</td>
+              <td>#EVA-4521</td>
+              <td>Mercado Livre</td>
+              <td>Sandália Eva Comfort Preta</td>
+              <td>R$ 79,90</td>
+              <td><span class="badge-status entregue">Entregue</span></td>
+            </tr>
+            <tr>
+              <td>15/10/2025</td>
+              <td>#EVA-4520</td>
+              <td>Shopee</td>
+              <td>Chinelo Eva Slide Rosa</td>
+              <td>R$ 59,90</td>
+              <td><span class="badge-status enviado">Enviado</span></td>
+            </tr>
+            <tr>
+              <td>14/10/2025</td>
+              <td>#EVA-4519</td>
+              <td>Google</td>
+              <td>Sapatilha Eva Bege</td>
+              <td>R$ 89,90</td>
+              <td><span class="badge-status processando">Processando</span></td>
+            </tr>
+            <tr>
+              <td>14/10/2025</td>
+              <td>#EVA-4518</td>
+              <td>Bling</td>
+              <td>Sandália Eva Comfort Branca</td>
+              <td>R$ 79,90</td>
+              <td><span class="badge-status entregue">Entregue</span></td>
+            </tr>
+            <tr>
+              <td>13/10/2025</td>
+              <td>#EVA-4517</td>
+              <td>Mercado Livre</td>
+              <td>Chinelo Eva Slide Preto</td>
+              <td>R$ 59,90</td>
+              <td><span class="badge-status enviado">Enviado</span></td>
+            </tr>
+            <tr>
+              <td>13/10/2025</td>
+              <td>#EVA-4516</td>
+              <td>Shopee</td>
+              <td>Sandália Eva Comfort Nude</td>
+              <td>R$ 79,90</td>
+              <td><span class="badge-status processando">Processando</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const commonOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } }
+      }
+    };
+
+    const labels7Days = ['09/10', '10/10', '11/10', '12/10', '13/10', '14/10', '15/10'];
+
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: labels7Days,
+        datasets: [
+          { label: 'Bling', data: [1200, 1350, 1100, 1600, 1450, 1700, 1550], borderColor: '#2563eb', backgroundColor: '#2563eb', tension: 0.4 },
+          { label: 'Google', data: [900, 1100, 1050, 1300, 1250, 1400, 1350], borderColor: '#ea4335', backgroundColor: '#ea4335', tension: 0.4 },
+          { label: 'Mercado Livre', data: [2100, 2300, 2200, 2600, 2500, 2800, 2700], borderColor: '#facc15', backgroundColor: '#facc15', tension: 0.4 },
+          { label: 'Shopee', data: [1500, 1650, 1600, 1900, 1850, 2100, 2000], borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.4 }
+        ]
+      },
+      options: {
+        ...commonOptions,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#f3f4f6' }, ticks: { callback: v => 'R$ ' + v.toLocaleString('pt-BR') } },
+          x: { grid: { display: false } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    new Chart(document.getElementById('pieChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Mercado Livre', 'Shopee', 'Bling', 'Google'],
+        datasets: [{
+          data: [42, 30, 18, 10],
+          backgroundColor: ['#facc15', '#f97316', '#2563eb', '#ea4335'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        ...commonOptions,
+        cutout: '60%',
+        plugins: {
+          legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Sandália Comfort Preta', 'Chinelo Slide Rosa', 'Sapatilha Bege', 'Sandália Comfort Branca', 'Chinelo Slide Preto'],
+        datasets: [{
+          label: 'Unidades vendidas',
+          data: [320, 285, 240, 210, 195],
+          backgroundColor: '#2563eb',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        ...commonOptions,
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+          x: { grid: { display: false } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const menuToggle = document.getElementById('menuToggle');
+
+    function toggleSidebar() {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    }
+
+    menuToggle.addEventListener('click', toggleSidebar);
+    overlay.addEventListener('click', toggleSidebar);
+  </script>
+</body>
+</html>

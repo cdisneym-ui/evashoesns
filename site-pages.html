@@ -1,0 +1,723 @@
+<!-- FILE: category.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore produtos por categoria na Eva Shoes NS. Encontre sapatos sociais, casuais, sandálias e botas com conforto e estilo.">
+  <meta name="theme-color" content="#C2185B">
+  <title>Categoria | Eva Shoes NS</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="fixed-header">
+    <div class="header-top">
+      <p>Frete grátis nas compras acima de R$ 199,90</p>
+    </div>
+    <div class="main-header container">
+      <a href="index.html" class="logo">Eva Shoes NS</a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+          <li><a href="about.html">Sobre</a></li>
+          <li><a href="contact.html">Contato</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg></button>
+        <a href="cart.html" class="icon-btn" aria-label="Carrinho"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"></path><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M6 6L5 3H2"></path></svg></a>
+        <button class="menu-toggle" aria-label="Menu mobile"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="breadcrumb container">
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+          <li class="current" aria-current="page" id="breadcrumb-category">Categoria</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="category-header reveal container">
+      <h1 id="category-title">Categoria: Todos os Produtos</h1>
+      <p class="category-description">Escolha o calçado ideal para cada ocasião.</p>
+    </section>
+
+    <section class="category-layout container reveal">
+      <aside class="sidebar">
+        <h2>Filtrar por Categoria</h2>
+        <ul class="category-filter" id="category-filter">
+          <li><a href="category.html?categoria=todos" class="filter-link active" data-category="todos">Todos</a></li>
+          <li><a href="category.html?categoria=social" class="filter-link" data-category="social">Social</a></li>
+          <li><a href="category.html?categoria=casual" class="filter-link" data-category="casual">Casual</a></li>
+          <li><a href="category.html?categoria=sandalias" class="filter-link" data-category="sandalias">Sandálias</a></li>
+          <li><a href="category.html?categoria=botas" class="filter-link" data-category="botas">Botas</a></li>
+        </ul>
+      </aside>
+
+      <div class="products-grid" id="products-grid">
+        <article class="product-card" data-category="social">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=400&q=80" alt="Sapato Social Preto">
+            <h3>Sapato Social Preto</h3>
+            <span class="price">R$ 249,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+        <article class="product-card" data-category="casual">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1560769629-975e13f0c470?auto=format&fit=crop&w=400&q=80" alt="Tênis Casual Branco">
+            <h3>Tênis Casual Branco</h3>
+            <span class="price">R$ 199,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+        <article class="product-card" data-category="sandalias">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=400&q=80" alt="Sandália Rasteira Bege">
+            <h3>Sandália Rasteira Bege</h3>
+            <span class="price">R$ 129,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+        <article class="product-card" data-category="botas">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=400&q=80" alt="Bota Cano Curto">
+            <h3>Bota Cano Curto</h3>
+            <span class="price">R$ 329,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+        <article class="product-card" data-category="social">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1596703263926-eb07622ee48b?auto=format&fit=crop&w=400&q=80" alt="Scarpin Nude">
+            <h3>Scarpin Nude</h3>
+            <span class="price">R$ 279,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+        <article class="product-card" data-category="casual">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=400&q=80" alt="Slip On Casual">
+            <h3>Slip On Casual</h3>
+            <span class="price">R$ 179,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">Eva Shoes NS</a>
+        <p>Conforto e estilo para seus passos, desde 2014.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="about.html">Sobre Nós</a></li>
+          <li><a href="contact.html">Contato</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Atendimento</h4>
+        <ul>
+          <li><a href="tel:+5521999999999">(21) 99999-9999</a></li>
+          <li><a href="mailto:atendimento@evashoesns.com.br">atendimento@evashoesns.com.br</a></li>
+          <li>Seg a Sex: 9h às 18h</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Redes Sociais</h4>
+        <ul class="social-links">
+          <li><a href="#" aria-label="Instagram">Instagram</a></li>
+          <li><a href="#" aria-label="Facebook">Facebook</a></li>
+          <li><a href="#" aria-label="WhatsApp">WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Eva Shoes NS. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
+
+<!-- FILE: product.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Confira os detalhes do produto na Eva Shoes NS. Escolha tamanho, cor e leve conforto e estilo para seus passos.">
+  <meta name="theme-color" content="#C2185B">
+  <title>Produto | Eva Shoes NS</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="fixed-header">
+    <div class="header-top">
+      <p>Frete grátis nas compras acima de R$ 199,90</p>
+    </div>
+    <div class="main-header container">
+      <a href="index.html" class="logo">Eva Shoes NS</a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+          <li><a href="about.html">Sobre</a></li>
+          <li><a href="contact.html">Contato</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg></button>
+        <a href="cart.html" class="icon-btn" aria-label="Carrinho"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"></path><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M6 6L5 3H2"></path></svg></a>
+        <button class="menu-toggle" aria-label="Menu mobile"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="breadcrumb container">
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+          <li><a href="category.html?categoria=social">Social</a></li>
+          <li class="current" aria-current="page">Sapato Social Preto</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="product-detail container reveal">
+      <div class="gallery">
+        <div class="main-image">
+          <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=85" alt="Sapato Social Preto - Foto principal" id="main-image">
+        </div>
+        <div class="thumbnail-list">
+          <button class="thumb active" data-src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=85">
+            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=120&q=70" alt="Miniatura 1">
+          </button>
+          <button class="thumb" data-src="https://images.unsplash.com/photo-1596703263926-eb07622ee48b?auto=format&fit=crop&w=700&q=85">
+            <img src="https://images.unsplash.com/photo-1596703263926-eb07622ee48b?auto=format&fit=crop&w=120&q=70" alt="Miniatura 2">
+          </button>
+          <button class="thumb" data-src="https://images.unsplash.com/photo-1516478177764-9fe5bd7e9717?auto=format&fit=crop&w=700&q=85">
+            <img src="https://images.unsplash.com/photo-1516478177764-9fe5bd7e9717?auto=format&fit=crop&w=120&q=70" alt="Miniatura 3">
+          </button>
+        </div>
+      </div>
+
+      <div class="product-info">
+        <span class="product-category">Social</span>
+        <h1>Sapato Social Preto</h1>
+        <div class="product-price">
+          <strong>R$ 249,90</strong>
+          <span>ou 6x de R$ 41,65 sem juros</span>
+        </div>
+        <p class="product-description">Sapato social de couro sintético com acabamento refinado, palmilha confortável e solado antiderrapante. Ideal para eventos, escritório e ocasiões especiais.</p>
+
+        <form class="product-form" id="product-form">
+          <fieldset class="size-selector">
+            <legend>Tamanho</legend>
+            <div class="size-options">
+              <label><input type="radio" name="size" value="34" checked><span>34</span></label>
+              <label><input type="radio" name="size" value="35"><span>35</span></label>
+              <label><input type="radio" name="size" value="36"><span>36</span></label>
+              <label><input type="radio" name="size" value="37"><span>37</span></label>
+              <label><input type="radio" name="size" value="38"><span>38</span></label>
+              <label><input type="radio" name="size" value="39"><span>39</span></label>
+              <label><input type="radio" name="size" value="40"><span>40</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="color-selector">
+            <legend>Cor</legend>
+            <div class="color-options">
+              <label><input type="radio" name="color" value="preto" checked><span class="color-swatch" style="background-color:#111;" title="Preto"></span></label>
+              <label><input type="radio" name="color" value="nude"><span class="color-swatch" style="background-color:#d8bfa8;" title="Nude"></span></label>
+              <label><input type="radio" name="color" value="vinho"><span class="color-swatch" style="background-color:#7a1f1f;" title="Vinho"></span></label>
+            </div>
+          </fieldset>
+
+          <div class="quantity-wrap">
+            <label for="quantity">Quantidade</label>
+            <input type="number" id="quantity" name="quantity" value="1" min="1" max="10">
+          </div>
+
+          <button type="submit" class="btn btn-large btn-primary">Adicionar ao Carrinho</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="product-tabs container reveal">
+      <div class="tabs-header">
+        <button class="tab-btn active" data-tab="descricao">Descrição</button>
+        <button class="tab-btn" data-tab="detalhes">Detalhes</button>
+        <button class="tab-btn" data-tab="avaliacoes">Avaliações</button>
+      </div>
+      <div class="tabs-content">
+        <div class="tab-panel active" id="descricao">
+          <p>O Sapato Social Preto é confeccionado com material de alta qualidade, garantindo durabilidade e sofisticação. Seu design clean e versátil permite combinações elegantes para o dia a dia ou eventos formais.</p>
+        </div>
+        <div class="tab-panel" id="detalhes">
+          <ul>
+            <li><strong>Material:</strong> Couro sintético</li>
+            <li><strong>Solado:</strong> Borracha antiderrapante</li>
+            <li><strong>Palmilha:</strong> Conforto acolchoado</li>
+            <li><strong>Altura do salto:</strong> 6 cm</li>
+            <li><strong>Origem:</strong> Nacional</li>
+          </ul>
+        </div>
+        <div class="tab-panel" id="avaliacoes">
+          <div class="review">
+            <strong>Maria Clara</strong>
+            <span class="stars" aria-label="5 estrelas">★★★★★</span>
+            <p>Super confortável e elegante. Usei em um casamento e adorei!</p>
+          </div>
+          <div class="review">
+            <strong>Fernanda Lima</strong>
+            <span class="stars" aria-label="4 estrelas">★★★★☆</span>
+            <p>Ótimo acabamento. O tamanho ficou perfeito.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="related-products container reveal">
+      <h2>Produtos Relacionados</h2>
+      <div class="products-grid four-cols">
+        <article class="product-card">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1596703263926-eb07622ee48b?auto=format&fit=crop&w=400&q=80" alt="Scarpin Nude">
+            <h3>Scarpin Nude</h3>
+            <span class="price">R$ 279,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+        <article class="product-card">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1516478177764-9fe5bd7e9717?auto=format&fit=crop&w=400&q=80" alt="Sapato Marrom">
+            <h3>Sapato Marrom</h3>
+            <span class="price">R$ 259,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+        <article class="product-card">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1560769629-975e13f0c470?auto=format&fit=crop&w=400&q=80" alt="Tênis Casual Branco">
+            <h3>Tênis Casual Branco</h3>
+            <span class="price">R$ 199,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+        <article class="product-card">
+          <a href="product.html">
+            <img src="https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=400&q=80" alt="Sandália Rasteira Bege">
+            <h3>Sandália Rasteira Bege</h3>
+            <span class="price">R$ 129,90</span>
+          </a>
+          <button class="btn-add">Adicionar</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">Eva Shoes NS</a>
+        <p>Conforto e estilo para seus passos, desde 2014.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="about.html">Sobre Nós</a></li>
+          <li><a href="contact.html">Contato</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Atendimento</h4>
+        <ul>
+          <li><a href="tel:+5521999999999">(21) 99999-9999</a></li>
+          <li><a href="mailto:atendimento@evashoesns.com.br">atendimento@evashoesns.com.br</a></li>
+          <li>Seg a Sex: 9h às 18h</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Redes Sociais</h4>
+        <ul class="social-links">
+          <li><a href="#" aria-label="Instagram">Instagram</a></li>
+          <li><a href="#" aria-label="Facebook">Facebook</a></li>
+          <li><a href="#" aria-label="WhatsApp">WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Eva Shoes NS. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
+
+<!-- FILE: about.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Conheça a história, missão, visão e valores da Eva Shoes NS. Calçados com conforto, estilo e dedicação desde 2014.">
+  <meta name="theme-color" content="#C2185B">
+  <title>Sobre | Eva Shoes NS</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="fixed-header">
+    <div class="header-top">
+      <p>Frete grátis nas compras acima de R$ 199,90</p>
+    </div>
+    <div class="main-header container">
+      <a href="index.html" class="logo">Eva Shoes NS</a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+          <li><a href="about.html">Sobre</a></li>
+          <li><a href="contact.html">Contato</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg></button>
+        <a href="cart.html" class="icon-btn" aria-label="Carrinho"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"></path><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M6 6L5 3H2"></path></svg></a>
+        <button class="menu-toggle" aria-label="Menu mobile"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="breadcrumb container">
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="index.html">Home</a></li>
+          <li class="current" aria-current="page">Sobre</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="inner-hero reveal">
+      <div class="inner-hero-content container">
+        <h1>Sobre a Eva Shoes NS</h1>
+        <p>Construindo sonhos, um passo de cada vez.</p>
+      </div>
+      <div class="inner-hero-image">
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=85" alt="Interior da loja Eva Shoes NS">
+      </div>
+    </section>
+
+    <section class="mission-vision-values container reveal">
+      <div class="info-cards">
+        <article class="info-card">
+          <h2>Missão</h2>
+          <p>Oferecer calçados de qualidade que unam conforto, estilo e acessibilidade, proporcionando uma experiência de compra acolhedora e confiante.</p>
+        </article>
+        <article class="info-card">
+          <h2>Visão</h2>
+          <p>Ser referência em moda e calçados na região de Niterói, reconhecida pelo carinho com o cliente e pela inovação constante.</p>
+        </article>
+        <article class="info-card">
+          <h2>Valores</h2>
+          <p>Respeito, transparência, qualidade, diversidade e compromisso com a satisfação de quem confia em nossos passos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="timeline-section container reveal">
+      <h2>Nossa História</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="year">2014</span>
+          <div class="timeline-content">
+            <h3>Fundação</h3>
+            <p>A Eva Shoes NS nasce do sonho de levar conforto e beleza para os pés de Niterói.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <span class="year">2016</span>
+          <div class="timeline-content">
+            <h3>Primeira Loja Física</h3>
+            <p>Inauguramos nossa primeira loja no Centro, ampliando o atendimento presencial.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <span class="year">2018</span>
+          <div class="timeline-content">
+            <h3>E-commerce</h3>
+            <p>Lançamos nossa loja online para atender clientes de todo o Brasil.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <span class="year">2020</span>
+          <div class="timeline-content">
+            <h3>Marketplaces</h3>
+            <p>Expandimos nossa presença para grandes marketplaces digitais.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <span class="year">2024</span>
+          <div class="timeline-content">
+            <h3>Dashboard Integrado</h3>
+            <p>Modernização da gestão com dashboard integrado de vendas e estoque.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="team-section container reveal">
+      <h2>Nossa Equipe</h2>
+      <div class="team-grid">
+        <article class="team-card">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80" alt="Ana Souza - Fundadora">
+          <h3>Ana Souza</h3>
+          <span class="role">Fundadora</span>
+          <p>Responsável pela visão e crescimento da marca.</p>
+        </article>
+        <article class="team-card">
+          <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80" alt="Juliana Mendes - Gerente de Loja">
+          <h3>Juliana Mendes</h3>
+          <span class="role">Gerente de Loja</span>
+          <p>Garante a melhor experiência de compra presencial.</p>
+        </article>
+        <article class="team-card">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Ricardo Alves - E-commerce">
+          <h3>Ricardo Alves</h3>
+          <span class="role">E-commerce</span>
+          <p>Cuida das vendas online e do atendimento digital.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">Eva Shoes NS</a>
+        <p>Conforto e estilo para seus passos, desde 2014.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="about.html">Sobre Nós</a></li>
+          <li><a href="contact.html">Contato</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Atendimento</h4>
+        <ul>
+          <li><a href="tel:+5521999999999">(21) 99999-9999</a></li>
+          <li><a href="mailto:atendimento@evashoesns.com.br">atendimento@evashoesns.com.br</a></li>
+          <li>Seg a Sex: 9h às 18h</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Redes Sociais</h4>
+        <ul class="social-links">
+          <li><a href="#" aria-label="Instagram">Instagram</a></li>
+          <li><a href="#" aria-label="Facebook">Facebook</a></li>
+          <li><a href="#" aria-label="WhatsApp">WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Eva Shoes NS. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
+
+<!-- FILE: contact.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Entre em contato com a Eva Shoes NS. Endereço, WhatsApp, e-mail e horário de atendimento. Estamos prontos para ajudar você.">
+  <meta name="theme-color" content="#C2185B">
+  <title>Contato | Eva Shoes NS</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="fixed-header">
+    <div class="header-top">
+      <p>Frete grátis nas compras acima de R$ 199,90</p>
+    </div>
+    <div class="main-header container">
+      <a href="index.html" class="logo">Eva Shoes NS</a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+          <li><a href="about.html">Sobre</a></li>
+          <li><a href="contact.html">Contato</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg></button>
+        <a href="cart.html" class="icon-btn" aria-label="Carrinho"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"></path><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M6 6L5 3H2"></path></svg></a>
+        <button class="menu-toggle" aria-label="Menu mobile"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="breadcrumb container">
+      <nav aria-label="Breadcrumb">
+        <ol>
+          <li><a href="index.html">Home</a></li>
+          <li class="current" aria-current="page">Contato</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="contact-section container reveal">
+      <h1>Fale com a Eva Shoes NS</h1>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h2>Informações de Contato</h2>
+          <ul class="contact-list">
+            <li>
+              <strong>Endereço</strong>
+              <p>Rua das Estilistas, 123 - Centro, Niterói/RJ</p>
+            </li>
+            <li>
+              <strong>WhatsApp</strong>
+              <p><a href="https://wa.me/5521999999999" target="_blank" rel="noopener">(21) 99999-9999</a></p>
+            </li>
+            <li>
+              <strong>E-mail</strong>
+              <p><a href="mailto:atendimento@evashoesns.com.br">atendimento@evashoesns.com.br</a></p>
+            </li>
+            <li>
+              <strong>Horário de Atendimento</strong>
+              <p>Segunda a Sexta: 9h às 18h<br>Sábado: 10h às 14h</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="contact-form-wrap">
+          <h2>Envie uma Mensagem</h2>
+          <form class="contact-form" id="contact-form" action="#" method="POST">
+            <div class="form-group">
+              <label for="nome">Nome completo</label>
+              <input type="text" id="nome" name="nome" placeholder="Seu nome" required>
+            </div>
+            <div class="form-group">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+            </div>
+            <div class="form-group">
+              <label for="telefone">Telefone</label>
+              <input type="tel" id="telefone" name="telefone" placeholder="(21) 99999-9999">
+            </div>
+            <div class="form-group">
+              <label for="assunto">Assunto</label>
+              <select id="assunto" name="assunto" required>
+                <option value="" disabled selected>Selecione</option>
+                <option value="duvida">Dúvida</option>
+                <option value="troca">Troca</option>
+                <option value="sugestao">Sugestão</option>
+                <option value="outro">Outro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mensagem">Mensagem</label>
+              <textarea id="mensagem" name="mensagem" rows="5" placeholder="Como podemos ajudar?" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Enviar Mensagem</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-section reveal">
+      <h2 class="container">Onde Estamos</h2>
+      <div class="map-wrapper">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3675.296041922141!2d-43.124636!3d-22.894715!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9983f60a8e5a1b%3A0x1234567890abcdef!2sRua%20das%20Estilistas%2C%20123%20-%20Centro%2C%20Niter%C3%B3i%20-%20RJ!5e0!3m2!1spt-BR!2sbr!4v1700000000000!5m2!1spt-BR!2sbr"
+          width="100%"
+          height="450"
+          style="border:0;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Localização da Eva Shoes NS">
+        </iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">Eva Shoes NS</a>
+        <p>Conforto e estilo para seus passos, desde 2014.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="about.html">Sobre Nós</a></li>
+          <li><a href="contact.html">Contato</a></li>
+          <li><a href="category.html?categoria=todos">Catálogo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Atendimento</h4>
+        <ul>
+          <li><a href="tel:+5521999999999">(21) 99999-9999</a></li>
+          <li><a href="mailto:atendimento@evashoesns.com.br">atendimento@evashoesns.com.br</a></li>
+          <li>Seg a Sex: 9h às 18h</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Redes Sociais</h4>
+        <ul class="social-links">
+          <li><a href="#" aria-label="Instagram">Instagram</a></li>
+          <li><a href="#" aria-label="Facebook">Facebook</a></li>
+          <li><a href="#" aria-label="WhatsApp">WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Eva Shoes NS. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

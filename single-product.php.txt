@@ -1,0 +1,911 @@
+<?php
+/**
+ * EVA SHOES - Template Single Product WooCommerce (B2C + B2B Atacado)
+ * PHP 8.0+ | WooCommerce 7.0+
+ * 
+ * SNIPPETS functions.php (cole no arquivo functions.php do tema ativo):
+ * 
+ * ------------------------------------------------------------------
+ * // 1. Registrar campos personalizados (badge, preco_atacado, desconto_progressivo)
+ * add_action('add_meta_boxes', 'eva_add_product_meta_boxes');
+ * function eva_add_product_meta_boxes() {
+ *     add_meta_box('eva_product_extra', 'EVA SHOES - Dados Extras', 'eva_render_product_meta_box', 'product', 'normal', 'high');
+ * }
+ * function eva_render_product_meta_box($post) {
+ *     wp_nonce_field('eva_save_product_meta', 'eva_product_meta_nonce');
+ *     $badge = get_post_meta($post->ID, '_badge_tipo', true);
+ *     $preco_atacado = get_post_meta($post->ID, '_preco_atacado', true);
+ *     $desconto = get_post_meta($post->ID, '_desconto_progressivo', true);
+ *     ?>
+ *     <label>Badge:</label>
+ *     <select name="badge_tipo">
+ *         <option value="">Nenhum</option>
+ *         <option value="novidade" <?php selected($badge, 'novidade'); ?>>Novidade</option>
+ *         <option value="mais_vendido" <?php selected($badge, 'mais_vendido'); ?>>Mais Vendido</option>
+ *         <option value="promocao" <?php selected($badge, 'promocao'); ?>>Promoção</option>
+ *     </select>
+ *     <label>Preço Atacado:</label>
+ *     <input type="number" step="0.01" name="preco_atacado" value="<?php echo esc_attr($preco_atacado); ?>" />
+ *     <label>Desconto Progressivo (JSON):</label>
+ *     <textarea name="desconto_progressivo" rows="3"><?php echo esc_textarea($desconto); ?></textarea>
+ *     <p>Exemplo: [{"qtd":5,"desc":5},{"qtd":10,"desc":10},{"qtd":20,"desc":15}]</p>
+ *     <?php
+ * }
+ * add_action('save_post_product', 'eva_save_product_meta');
+ * function eva_save_product_meta($post_id) {
+ *     if (!isset($_POST['eva_product_meta_nonce']) || !wp_verify_nonce($_POST['eva_product_meta_nonce'], 'eva_save_product_meta')) return;
+ *     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+ *     if (!current_user_can('edit_product', $post_id)) return;
+ *     if (isset($_POST['badge_tipo'])) update_post_meta($post_id, '_badge_tipo', sanitize_text_field($_POST['badge_tipo']));
+ *     if (isset($_POST['preco_atacado'])) update_post_meta($post_id, '_preco_atacado', floatval($_POST['preco_atacado']));
+ *     if (isset($_POST['desconto_progressivo'])) update_post_meta($post_id, '_desconto_progressivo', sanitize_textarea_field($_POST['desconto_progressivo']));
+ * }
+ * 
+ * // 2. Shortcode galeria
+ * add_shortcode('eva_product_gallery', 'eva_shortcode_gallery');
+ * function eva_shortcode_gallery($atts) {
+ *     global $product;
+ *     if (!$product) return '';
+ *     ob_start();
+ *     wc_get_template('single-product/product-image.php');
+ *     return ob_get_clean();
+ * }
+ * 
+ * // 3. Detectar papel wholesale_customer
+ * function eva_is_wholesale_customer() {
+ *     $user = wp_get_current_user();
+ *     return in_array('wholesale_customer', (array) $user->roles, true);
+ * }
+ * 
+ * // 4. Mínimo 3 pares no atacado
+ * add_filter('woocommerce_add_to_cart_validation', 'eva_wholesale_min_quantity', 10, 3);
+ * function eva_wholesale_min_quantity($passed, $product_id, $quantity) {
+ *     if (eva_is_wholesale_customer() && $quantity < 3) {
+ *         wc_add_notice('Atacado: mínimo de 3 pares por produto.', 'error');
+ *         $passed = false;
+ *     }
+ *     return $passed;
+ * }
+ * 
+ * // 5. Cálculo frete por CEP (exemplo integrado)
+ * add_action('wp_ajax_eva_calcular_frete', 'eva_calcular_frete');
+ * add_action('wp_ajax_nopriv_eva_calcular_frete', 'eva_calcular_frete');
+ * function eva_calcular_frete() {
+ *     $cep = preg_replace('/\D/', '', sanitize_text_field($_POST['cep'] ?? ''));
+ *     $peso = floatval($_POST['peso'] ?? 0);
+ *     if (strlen($cep) !== 8) wp_send_json_error('CEP inválido');
+ *     // SE estiver no Sudeste => frete grátis
+ *     $sudeste = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37'];
+ *     $prefixo = substr($cep, 0, 2);
+ *     if (in_array($prefixo, $sudeste, true)) {
+ *         wp_send_json_success(['valor' => 0, 'prazo' => '5 dias úteis', 'regiao' => 'Sudeste']);
+ *     }
+ *     $valor = max(15.90, $peso * 2.5);
+ *     wp_send_json_success(['valor' => $valor, 'prazo' => '7-12 dias úteis', 'regiao' => 'Outras']);
+ * }
+ * ------------------------------------------------------------------
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+if (!function_exists('eva_is_wholesale_customer')) {
+    function eva_is_wholesale_customer(): bool {
+        $user = wp_get_current_user();
+        return in_array('wholesale_customer', (array) $user->roles, true);
+    }
+}
+
+$product = wc_get_product(get_the_ID());
+if (!$product) {
+    return;
+}
+
+$product_id = $product->get_id();
+$is_variable = $product->is_type('variable');
+$is_wholesale = eva_is_wholesale_customer();
+$badge = get_post_meta($product_id, '_badge_tipo', true);
+$preco_atacado = floatval(get_post_meta($product_id, '_preco_atacado', true));
+$desconto_progressivo_raw = get_post_meta($product_id, '_desconto_progressivo', true);
+$descontos = [];
+if ($desconto_progressivo_raw) {
+    $decoded = json_decode($desconto_progressivo_raw, true);
+    if (is_array($decoded)) {
+        $descontos = $decoded;
+    }
+}
+
+$gallery_ids = $product->get_gallery_image_ids();
+$main_image_id = $product->get_image_id();
+$all_image_ids = array_merge([$main_image_id], $gallery_ids);
+$all_image_ids = array_filter($all_image_ids);
+
+$variation_attributes = $is_variable ? $product->get_variation_attributes() : [];
+$colors = $variation_attributes['pa_cor'] ?? $variation_attributes['cor'] ?? [];
+$sizes = $variation_attributes['pa_tamanho'] ?? $variation_attributes['tamanho'] ?? ['33', '34', '35', '36', '37', '38', '39', '40'];
+
+$related_products = wc_get_products([
+    'limit'   => 8,
+    'status'  => 'publish',
+    'exclude' => [$product_id],
+    'category'=> wp_get_post_terms($product_id, 'product_cat', ['fields' => 'slugs']),
+]);
+
+$terms = get_the_terms($product_id, 'product_cat');
+$breadcrumbs = [];
+if ($terms && !is_wp_error($terms)) {
+    $primary = $terms[0];
+    $breadcrumbs[] = ['name' => $primary->name, 'url' => get_term_link($primary)];
+    if ($primary->parent) {
+        $parent = get_term($primary->parent, 'product_cat');
+        if ($parent && !is_wp_error($parent)) {
+            array_unshift($breadcrumbs, ['name' => $parent->name, 'url' => get_term_link($parent)]);
+        }
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+    <meta charset="<?php bloginfo('charset'); ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?php wp_head(); ?>
+    <style>
+        :root {
+            --eva-rose: #d6336c;
+            --eva-rose-dark: #a61e4d;
+            --eva-black: #1a1a1a;
+            --eva-gray: #6c757d;
+            --eva-light: #f8f9fa;
+            --eva-border: #e9ecef;
+            --eva-radius: 12px;
+            --eva-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --eva-transition: 0.25s ease;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--eva-black); background: #fff; }
+        .eva-container { max-width: 1440px; margin: 0 auto; padding: 1rem; }
+        .eva-product-grid { display: grid; gap: 1.5rem; }
+
+        /* Breadcrumb */
+        .eva-breadcrumb { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--eva-gray); margin-bottom: 1rem; }
+        .eva-breadcrumb a { color: var(--eva-black); text-decoration: none; }
+        .eva-breadcrumb a:hover { color: var(--eva-rose); }
+        .eva-breadcrumb span { color: var(--eva-gray); }
+
+        /* Galeria */
+        .eva-gallery { position: relative; }
+        .eva-main-image { position: relative; width: 100%; aspect-ratio: 1 / 1; background: var(--eva-light); border-radius: var(--eva-radius); overflow: hidden; cursor: zoom-in; }
+        .eva-main-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .eva-main-image:hover img { transform: scale(1.15); }
+        .eva-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 0.75rem; }
+        .eva-thumb { aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; opacity: 0.7; transition: var(--eva-transition); }
+        .eva-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .eva-thumb.active, .eva-thumb:hover { opacity: 1; border-color: var(--eva-rose); }
+
+        /* Badges */
+        .eva-badges { position: absolute; top: 1rem; left: 1rem; z-index: 10; display: flex; flex-direction: column; gap: 0.5rem; }
+        .eva-badge { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; padding: 0.4rem 0.8rem; border-radius: 50px; color: #fff; background: var(--eva-rose); box-shadow: var(--eva-shadow); }
+        .eva-badge.novidade { background: #20c997; }
+        .eva-badge.mais_vendido { background: #fd7e14; }
+        .eva-badge.promocao { background: #dc3545; }
+
+        /* Info produto */
+        .eva-product-info { display: flex; flex-direction: column; gap: 1rem; }
+        .eva-title { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: 0; }
+        .eva-sku { font-size: 0.85rem; color: var(--eva-gray); }
+        .eva-rating { display: flex; align-items: center; gap: 0.5rem; color: #ffc107; font-size: 1rem; }
+        .eva-rating-count { color: var(--eva-gray); font-size: 0.85rem; }
+
+        /* Preços */
+        .eva-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; }
+        .eva-price-b2c { font-size: 1.75rem; font-weight: 800; color: var(--eva-rose); }
+        .eva-price-b2c del { font-size: 1.1rem; color: var(--eva-gray); font-weight: 500; margin-right: 0.5rem; }
+        .eva-price-b2b { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 700; color: var(--eva-rose-dark); background: #fff0f3; padding: 0.5rem 1rem; border-radius: 8px; }
+        .eva-price-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--eva-gray); font-weight: 600; }
+
+        /* Swatches */
+        .eva-option { margin-top: 0.5rem; }
+        .eva-option-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; display: flex; justify-content: space-between; }
+        .eva-option-title .eva-selected { font-weight: 500; color: var(--eva-gray); }
+        .eva-swatch-list { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+        .eva-color-swatch { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid var(--eva-border); position: relative; transition: var(--eva-transition); }
+        .eva-color-swatch:hover, .eva-color-swatch.active { border-color: var(--eva-rose); transform: scale(1.1); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--eva-rose); }
+        .eva-size-swatch { min-width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--eva-border); background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 600; transition: var(--eva-transition); }
+        .eva-size-swatch:hover, .eva-size-swatch.active { border-color: var(--eva-rose); color: var(--eva-rose); background: #fff0f3; }
+        .eva-size-swatch.disabled { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+
+        /* Quantidade e botões */
+        .eva-actions { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem; }
+        .eva-qty-row { display: flex; align-items: center; gap: 1rem; }
+        .eva-qty { display: flex; align-items: center; border: 1px solid var(--eva-border); border-radius: 8px; overflow: hidden; }
+        .eva-qty button { width: 40px; height: 44px; border: none; background: var(--eva-light); font-size: 1.2rem; cursor: pointer; }
+        .eva-qty input { width: 60px; height: 44px; border: none; text-align: center; font-weight: 700; }
+        .eva-btn { width: 100%; padding: 1rem; border: none; border-radius: var(--eva-radius); font-size: 1rem; font-weight: 700; cursor: pointer; transition: var(--eva-transition); text-align: center; text-decoration: none; }
+        .eva-btn-primary { background: var(--eva-rose); color: #fff; }
+        .eva-btn-primary:hover { background: var(--eva-rose-dark); }
+        .eva-btn-secondary { background: var(--eva-black); color: #fff; }
+        .eva-btn-secondary:hover { background: #333; }
+        .eva-btn-wholesale { background: #6f42c1; color: #fff; position: relative; }
+        .eva-btn-wholesale:hover { background: #5a32a3; }
+
+        /* Selos */
+        .eva-seals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 1rem; }
+        .eva-seal { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--eva-light); border-radius: 8px; font-size: 0.85rem; }
+        .eva-seal-icon { font-size: 1.25rem; }
+
+        /* Abas */
+        .eva-tabs { margin-top: 2rem; }
+        .eva-tab-list { display: flex; gap: 0.5rem; border-bottom: 2px solid var(--eva-border); overflow-x: auto; scrollbar-width: none; }
+        .eva-tab-list::-webkit-scrollbar { display: none; }
+        .eva-tab { padding: 0.75rem 1rem; background: none; border: none; border-bottom: 3px solid transparent; font-weight: 700; color: var(--eva-gray); cursor: pointer; white-space: nowrap; transition: var(--eva-transition); }
+        .eva-tab.active { color: var(--eva-rose); border-bottom-color: var(--eva-rose); }
+        .eva-tab-panel { display: none; padding: 1.5rem 0; animation: fadeIn 0.3s ease; }
+        .eva-tab-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .eva-table { width: 100%; border-collapse: collapse; }
+        .eva-table th, .eva-table td { padding: 0.75rem; border: 1px solid var(--eva-border); text-align: center; }
+        .eva-table th { background: var(--eva-light); }
+
+        /* Avaliações */
+        .eva-reviews-summary { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
+        .eva-review { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--eva-border); }
+        .eva-review-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--eva-rose); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+        .eva-review-content { flex: 1; }
+        .eva-review-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--eva-gray); margin-bottom: 0.25rem; }
+        .eva-review-photos { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+        .eva-review-photos img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; cursor: pointer; }
+
+        /* Sidebar */
+        .eva-sidebar { margin-top: 2rem; }
+        .eva-sidebar-card { background: #fff; border: 1px solid var(--eva-border); border-radius: var(--eva-radius); padding: 1.25rem; box-shadow: var(--eva-shadow); }
+        .eva-sidebar-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--eva-rose); }
+        .eva-progressive-table { width: 100%; border-collapse: collapse; }
+        .eva-progressive-table th, .eva-progressive-table td { padding: 0.75rem; border-bottom: 1px solid var(--eva-border); text-align: center; }
+        .eva-progressive-table tr:last-child td { border-bottom: none; }
+        .eva-progressive-table .highlight { background: #fff0f3; font-weight: 700; color: var(--eva-rose); }
+
+        /* Carrossel */
+        .eva-related { margin-top: 3rem; }
+        .eva-section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.25rem; }
+        .eva-carousel { position: relative; }
+        .eva-carousel-track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; scrollbar-width: none; }
+        .eva-carousel-track::-webkit-scrollbar { display: none; }
+        .eva-carousel-item { min-width: 260px; flex: 0 0 auto; scroll-snap-align: start; background: #fff; border: 1px solid var(--eva-border); border-radius: var(--eva-radius); overflow: hidden; }
+        .eva-carousel-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+        .eva-carousel-item-info { padding: 1rem; }
+        .eva-carousel-item-title { font-weight: 700; margin-bottom: 0.25rem; }
+        .eva-carousel-item-price { color: var(--eva-rose); font-weight: 700; }
+        .eva-carousel-nav { display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; }
+        .eva-carousel-nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--eva-border); background: #fff; cursor: pointer; transition: var(--eva-transition); }
+        .eva-carousel-nav button:hover { background: var(--eva-rose); color: #fff; border-color: var(--eva-rose); }
+        .eva-carousel-dots { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
+        .eva-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--eva-border); border: none; cursor: pointer; }
+        .eva-dot.active { background: var(--eva-rose); }
+
+        /* Tooltip atacado */
+        .eva-tooltip-wrapper { position: relative; display: inline-block; width: 100%; }
+        .eva-tooltip { position: absolute; bottom: 115%; left: 50%; transform: translateX(-50%) scale(0.95); width: 260px; background: var(--eva-black); color: #fff; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 20; }
+        .eva-tooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border-width: 6px; border-style: solid; border-color: var(--eva-black) transparent transparent transparent; }
+        .eva-tooltip-wrapper:hover .eva-tooltip { opacity: 1; transform: translateX(-50%) scale(1); }
+        .eva-tooltip ul { margin: 0.5rem 0 0; padding-left: 1rem; }
+
+        /* Lightbox */
+        .eva-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+        .eva-lightbox.active { display: flex; }
+        .eva-lightbox img { max-width: 90%; max-height: 85vh; border-radius: 8px; object-fit: contain; }
+        .eva-lightbox-close { position: absolute; top: 1rem; right: 1rem; width: 44px; height: 44px; background: #fff; border: none; border-radius: 50%; font-size: 1.5rem; cursor: pointer; }
+        .eva-lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border: none; border-radius: 50%; background: #fff; font-size: 1.25rem; cursor: pointer; }
+        .eva-lightbox-prev { left: 1rem; }
+        .eva-lightbox-next { right: 1rem; }
+
+        /* Frete */
+        .eva-shipping { margin-top: 1rem; padding: 1rem; background: var(--eva-light); border-radius: var(--eva-radius); }
+        .eva-shipping-row { display: flex; gap: 0.5rem; }
+        .eva-shipping input { flex: 1; padding: 0.75rem; border: 1px solid var(--eva-border); border-radius: 8px; }
+        .eva-shipping button { padding: 0.75rem 1rem; background: var(--eva-black); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; }
+        .eva-shipping-result { margin-top: 0.75rem; font-size: 0.9rem; }
+
+        /* Responsivo */
+        @media (min-width: 768px) {
+            .eva-product-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+            .eva-actions { flex-direction: row; flex-wrap: wrap; }
+            .eva-actions .eva-btn { width: auto; flex: 1; min-width: 200px; }
+            .eva-seals { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .eva-container { padding: 2rem; }
+            .eva-title { font-size: 2.25rem; }
+            .eva-thumbs { grid-template-columns: repeat(4, 1fr); }
+            .eva-gallery { position: sticky; top: 2rem; align-self: start; }
+            .eva-layout { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; }
+            .eva-sidebar { margin-top: 0; }
+        }
+
+        @media (min-width: 1440px) {
+            .eva-container { max-width: 1400px; }
+            .eva-product-grid { grid-template-columns: 1.1fr 1fr; }
+            .eva-carousel-item { min-width: 300px; }
+        }
+    </style>
+</head>
+<body <?php body_class(); ?>>
+
+<?php get_header(); ?>
+
+<main class="eva-container" id="eva-product-<?php echo esc_attr($product_id); ?>" data-product-id="<?php echo esc_attr($product_id); ?>" data-variations="<?php echo esc_attr(wp_json_encode($product->get_available_variations())); ?>">
+
+    <!-- Breadcrumb -->
+    <nav class="eva-breadcrumb" aria-label="Breadcrumb">
+        <a href="<?php echo esc_url(home_url('/')); ?>">Home</a>
+        <span>/</span>
+        <?php foreach ($breadcrumbs as $crumb): ?>
+            <a href="<?php echo esc_url($crumb['url']); ?>"><?php echo esc_html($crumb['name']); ?></a>
+            <span>/</span>
+        <?php endforeach; ?>
+        <strong><?php the_title(); ?></strong>
+    </nav>
+
+    <div class="eva-layout">
+        <div class="eva-product-grid">
+            <!-- Galeria -->
+            <div class="eva-gallery">
+                <div class="eva-badges">
+                    <?php if ($badge): ?>
+                        <span class="eva-badge <?php echo esc_attr($badge); ?>"><?php echo esc_html(ucwords(str_replace('_', ' ', $badge))); ?></span>
+                    <?php endif; ?>
+                    <?php if ($product->is_on_sale()): ?>
+                        <span class="eva-badge promocao">Promoção</span>
+                    <?php endif; ?>
+                </div>
+                <div class="eva-main-image" id="eva-main-image">
+                    <?php if ($main_image_id): ?>
+                        <?php echo wp_get_attachment_image($main_image_id, 'large', false, ['alt' => get_the_title()]); ?>
+                    <?php else: ?>
+                        <img src="<?php echo esc_url(wc_placeholder_img_src()); ?>" alt="<?php the_title_attribute(); ?>">
+                    <?php endif; ?>
+                </div>
+                <div class="eva-thumbs" id="eva-thumbs">
+                    <?php foreach ($all_image_ids as $index => $image_id): ?>
+                        <div class="eva-thumb <?php echo $index === 0 ? 'active' : ''; ?>" data-index="<?php echo esc_attr($index); ?>" data-full="<?php echo esc_url(wp_get_attachment_image_url($image_id, 'full')); ?>">
+                            <?php echo wp_get_attachment_image($image_id, 'thumbnail'); ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div class="eva-product-info">
+                <h1 class="eva-title"><?php the_title(); ?></h1>
+                <div class="eva-sku">SKU: <?php echo esc_html($product->get_sku() ?: 'EVA-' . $product_id); ?></div>
+                <div class="eva-rating">
+                    <span>★★★★★</span>
+                    <a href="#tab-avaliacoes" class="eva-rating-count">(<span id="eva-review-count"><?php echo esc_html($product->get_review_count()); ?></span> avaliações)</a>
+                </div>
+
+                <div class="eva-prices">
+                    <div class="eva-price-b2c">
+                        <span class="eva-price-label">Varejo</span>
+                        <?php echo $product->get_price_html(); ?>
+                    </div>
+                    <?php if ($is_wholesale && $preco_atacado > 0): ?>
+                        <div class="eva-price-b2b">
+                            <span class="eva-price-label">Atacado</span>
+                            <?php echo wc_price($preco_atacado); ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <form class="cart" method="post" enctype='multipart/form-data' data-product_id="<?php echo esc_attr($product_id); ?>">
+                    <?php if ($is_variable): ?>
+                        <div class="eva-option">
+                            <div class="eva-option-title">Cor <span class="eva-selected" id="eva-selected-color">Selecione</span></div>
+                            <div class="eva-swatch-list" id="eva-color-swatches" role="radiogroup" aria-label="Cor">
+                                <?php foreach ($colors as $color): ?>
+                                    <?php $hex = eva_get_color_hex($color); ?>
+                                    <button type="button" class="eva-color-swatch" data-type="color" data-value="<?php echo esc_attr($color); ?>" style="background-color: <?php echo esc_attr($hex); ?>;" aria-label="<?php echo esc_attr($color); ?>" title="<?php echo esc_attr($color); ?>"></button>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="eva-option">
+                        <div class="eva-option-title">Tamanho <span class="eva-selected" id="eva-selected-size">Selecione</span></div>
+                        <div class="eva-swatch-list" id="eva-size-swatches" role="radiogroup" aria-label="Tamanho">
+                            <?php foreach ($sizes as $size): ?>
+                                <button type="button" class="eva-size-swatch" data-type="size" data-value="<?php echo esc_attr($size); ?>"><?php echo esc_html($size); ?></button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="eva-actions">
+                        <div class="eva-qty-row">
+                            <div class="eva-qty">
+                                <button type="button" class="eva-qty-minus">−</button>
+                                <input type="number" name="quantity" value="1" min="1" max="99" step="1" id="eva-qty">
+                                <button type="button" class="eva-qty-plus">+</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="eva-btn eva-btn-primary" id="eva-add-to-cart" name="add-to-cart" value="<?php echo esc_attr($product_id); ?>">Adicionar ao Carrinho</button>
+                        <button type="button" class="eva-btn eva-btn-secondary" id="eva-buy-now">Comprar Agora</button>
+                        <?php if ($is_wholesale): ?>
+                            <div class="eva-tooltip-wrapper">
+                                <button type="button" class="eva-btn eva-btn-wholesale" id="eva-buy-wholesale">Comprar no Atacado</button>
+                                <div class="eva-tooltip">
+                                    <strong>Desconto progressivo</strong>
+                                    <ul>
+                                        <?php foreach ($descontos as $d): ?>
+                                            <li><?php echo esc_html($d['qtd']); ?>+ pares = <?php echo esc_html($d['desc']); ?>% off</li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </form>
+
+                <div class="eva-shipping">
+                    <strong>Calcular frete</strong>
+                    <div class="eva-shipping-row">
+                        <input type="text" id="eva-cep" placeholder="Digite seu CEP" maxlength="9">
+                        <button type="button" id="eva-calc-frete">Calcular</button>
+                    </div>
+                    <div class="eva-shipping-result" id="eva-shipping-result"></div>
+                </div>
+
+                <div class="eva-seals">
+                    <div class="eva-seal"><span class="eva-seal-icon">🚚</span><div><strong>Frete Grátis</strong><br>Sudeste</div></div>
+                    <div class="eva-seal"><span class="eva-seal-icon">🔄</span><div><strong>Troca Fácil</strong><br>30 dias</div></div>
+                    <div class="eva-seal"><span class="eva-seal-icon">🔒</span><div><strong>Pagamento</strong><br>Seguro</div></div>
+                    <div class="eva-seal"><span class="eva-seal-icon">✅</span><div><strong>Compra</strong><br>Garantida</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="eva-sidebar" aria-label="Compre mais e economize">
+            <div class="eva-sidebar-card">
+                <div class="eva-sidebar-title">📦 Compre mais e economize</div>
+                <table class="eva-progressive-table">
+                    <thead>
+                        <tr><th>Qtd</th><th>Desconto</th><th>Preço unit.</th></tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        $base_price = $is_wholesale && $preco_atacado > 0 ? $preco_atacado : floatval($product->get_price());
+                        foreach ($descontos as $d):
+                            $final = $base_price * (1 - floatval($d['desc']) / 100);
+                        ?>
+                            <tr>
+                                <td><?php echo esc_html($d['qtd']); ?>+</td>
+                                <td class="highlight"><?php echo esc_html($d['desc']); ?>% OFF</td>
+                                <td><?php echo wc_price($final); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Abas -->
+    <div class="eva-tabs">
+        <div class="eva-tab-list" role="tablist">
+            <button class="eva-tab active" data-tab="descricao" role="tab">Descrição</button>
+            <button class="eva-tab" data-tab="info" role="tab">Info Técnicas</button>
+            <button class="eva-tab" data-tab="medidas" role="tab">Tabela de Medidas</button>
+            <button class="eva-tab" data-tab="avaliacoes" role="tab">Avaliações</button>
+        </div>
+        <div class="eva-tab-panels">
+            <div class="eva-tab-panel active" id="tab-descricao">
+                <h2>Sobre o produto</h2>
+                <?php the_content(); ?>
+            </div>
+            <div class="eva-tab-panel" id="tab-info">
+                <h2>Informações Técnicas</h2>
+                <table class="eva-table">
+                    <tr><th>Material</th><td><?php echo esc_html(get_post_meta($product_id, '_material', true) ?: 'Couro sintético'); ?></td></tr>
+                    <tr><th>Solado</th><td><?php echo esc_html(get_post_meta($product_id, '_solado', true) ?: 'Borracha antiderrapante'); ?></td></tr>
+                    <tr><th>Altura do Salto</th><td><?php echo esc_html(get_post_meta($product_id, '_altura_salto', true) ?: '7 cm'); ?></td></tr>
+                    <tr><th>Forro</th><td><?php echo esc_html(get_post_meta($product_id, '_forro', true) ?: 'Material sintético'); ?></td></tr>
+                </table>
+            </div>
+            <div class="eva-tab-panel" id="tab-medidas">
+                <h2>Tabela de Medidas</h2>
+                <div style="overflow-x: auto;">
+                    <table class="eva-table">
+                        <thead><tr><th>BR</th><th>Comprimento (cm)</th><th>Largura (cm)</th></tr></thead>
+                        <tbody>
+                            <tr><td>33</td><td>21,5</td><td>7,5</td></tr>
+                            <tr><td>34</td><td>22,0</td><td>7,7</td></tr>
+                            <tr><td>35</td><td>22,5</td><td>7,9</td></tr>
+                            <tr><td>36</td><td>23,0</td><td>8,1</td></tr>
+                            <tr><td>37</td><td>23,5</td><td>8,3</td></tr>
+                            <tr><td>38</td><td>24,0</td><td>8,5</td></tr>
+                            <tr><td>39</td><td>24,5</td><td>8,7</td></tr>
+                            <tr><td>40</td><td>25,0</td><td>8,9</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="eva-tab-panel" id="tab-avaliacoes">
+                <h2>Avaliações</h2>
+                <div class="eva-reviews-summary">
+                    <div class="eva-rating"><span>★★★★★</span> <strong>4,8</strong> <span class="eva-rating-count">baseado em <?php echo esc_html($product->get_review_count()); ?> avaliações</span></div>
+                </div>
+                <?php for ($i = 1; $i <= 3; $i++): ?>
+                    <div class="eva-review">
+                        <div class="eva-review-avatar">A<?php echo $i; ?></div>
+                        <div class="eva-review-content">
+                            <div class="eva-review-meta">
+                                <strong>Cliente <?php echo $i; ?></strong>
+                                <span>28/10/2024</span>
+                            </div>
+                            <div class="eva-rating">★★★★★</div>
+                            <p>Adorei o conforto e o acabamento. O salto é super estável!</p>
+                            <div class="eva-review-photos">
+                                <img src="https://via.placeholder.com/72/d6336c/fff?text=Foto+<?php echo $i; ?>" alt="Foto da avaliação <?php echo $i; ?>">
+                            </div>
+                        </div>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produtos Relacionados -->
+    <section class="eva-related" aria-label="Produtos relacionados">
+        <h2 class="eva-section-title">Você também pode gostar</h2>
+        <div class="eva-carousel">
+            <div class="eva-carousel-track" id="eva-related-track">
+                <?php foreach ($related_products as $rel): ?>
+                    <article class="eva-carousel-item">
+                        <a href="<?php echo esc_url($rel->get_permalink()); ?>">
+                            <?php echo $rel->get_image('woocommerce_thumbnail', ['alt' => $rel->get_name()]); ?>
+                        </a>
+                        <div class="eva-carousel-item-info">
+                            <div class="eva-carousel-item-title"><?php echo esc_html($rel->get_name()); ?></div>
+                            <div class="eva-carousel-item-price"><?php echo $rel->get_price_html(); ?></div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+            <div class="eva-carousel-nav">
+                <button type="button" id="eva-carousel-prev" aria-label="Anterior">‹</button>
+                <button type="button" id="eva-carousel-next" aria-label="Próximo">›</button>
+            </div>
+            <div class="eva-carousel-dots" id="eva-carousel-dots"></div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Lightbox -->
+<div class="eva-lightbox" id="eva-lightbox" role="dialog" aria-modal="true">
+    <button class="eva-lightbox-close" id="eva-lightbox-close" aria-label="Fechar">×</button>
+    <button class="eva-lightbox-nav eva-lightbox-prev" id="eva-lightbox-prev" aria-label="Anterior">‹</button>
+    <button class="eva-lightbox-nav eva-lightbox-next" id="eva-lightbox-next" aria-label="Próximo">›</button>
+    <img src="" alt="Imagem ampliada" id="eva-lightbox-img">
+</div>
+
+<?php get_footer(); ?>
+
+<?php wp_footer(); ?>
+
+<script>
+(function() {
+    'use strict';
+
+    const productWrap = document.querySelector('.eva-container');
+    const productId = productWrap?.dataset.productId;
+    const isVariable = productWrap?.dataset.variations;
+    let variations = [];
+    try { variations = JSON.parse(productWrap?.dataset.variations || '[]'); } catch (e) { variations = []; }
+
+    // Galeria
+    const mainImage = document.getElementById('eva-main-image');
+    const thumbs = document.querySelectorAll('.eva-thumb');
+    const lightbox = document.getElementById('eva-lightbox');
+    const lightboxImg = document.getElementById('eva-lightbox-img');
+    let currentImageIndex = 0;
+    const fullUrls = Array.from(thumbs).map(t => t.dataset.full);
+
+    function setMainImage(index) {
+        currentImageIndex = index;
+        if (!thumbs[index]) return;
+        const img = thumbs[index].querySelector('img');
+        if (mainImage && img) {
+            mainImage.innerHTML = `<img src="${img.src}" alt="${img.alt}" data-full="${thumbs[index].dataset.full}">`;
+        }
+        thumbs.forEach((t, i) => t.classList.toggle('active', i === index));
+    }
+
+    thumbs.forEach((thumb, index) => {
+        thumb.addEventListener('click', () => setMainImage(index));
+    });
+
+    // Lightbox
+    function openLightbox(index) {
+        if (!lightbox || !lightboxImg) return;
+        currentImageIndex = index;
+        lightboxImg.src = fullUrls[index];
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function nextImage() {
+        currentImageIndex = (currentImageIndex + 1) % fullUrls.length;
+        lightboxImg.src = fullUrls[currentImageIndex];
+    }
+
+    function prevImage() {
+        currentImageIndex = (currentImageIndex - 1 + fullUrls.length) % fullUrls.length;
+        lightboxImg.src = fullUrls[currentImageIndex];
+    }
+
+    if (mainImage) {
+        mainImage.addEventListener('click', () => openLightbox(currentImageIndex));
+    }
+    document.getElementById('eva-lightbox-close')?.addEventListener('click', closeLightbox);
+    document.getElementById('eva-lightbox-next')?.addEventListener('click', (e) => { e.stopPropagation(); nextImage(); });
+    document.getElementById('eva-lightbox-prev')?.addEventListener('click', (e) => { e.stopPropagation(); prevImage(); });
+    lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+    // Variações
+    const selected = { color: '', size: '' };
+    const colorSwatches = document.querySelectorAll('[data-type="color"]');
+    const sizeSwatches = document.querySelectorAll('[data-type="size"]');
+    const selectedColorLabel = document.getElementById('eva-selected-color');
+    const selectedSizeLabel = document.getElementById('eva-selected-size');
+
+    function updatePrice() {
+        if (!isVariable || !variations.length) return;
+        const match = variations.find(v => {
+            const attr = v.attributes;
+            return (!selected.color || attr.attribute_pa_cor === selected.color || attr.attribute_cor === selected.color) &&
+                   (!selected.size || attr.attribute_pa_tamanho === selected.size || attr.attribute_tamanho === selected.size);
+        });
+        if (match && match.display_price) {
+            const priceEl = document.querySelector('.eva-price-b2c');
+            if (priceEl) {
+                priceEl.innerHTML = `<span class="eva-price-label">Varejo</span>${match.price_html || match.display_price}`;
+            }
+        }
+    }
+
+    function selectSwatch(list, type, value, labelEl) {
+        list.forEach(s => s.classList.remove('active'));
+        const active = Array.from(list).find(s => s.dataset.value === value);
+        if (active) active.classList.add('active');
+        selected[type] = value;
+        if (labelEl) labelEl.textContent = value;
+        updatePrice();
+    }
+
+    colorSwatches.forEach(swatch => {
+        swatch.addEventListener('click', () => selectSwatch(colorSwatches, 'color', swatch.dataset.value, selectedColorLabel));
+    });
+
+    sizeSwatches.forEach(swatch => {
+        swatch.addEventListener('click', () => selectSwatch(sizeSwatches, 'size', swatch.dataset.value, selectedSizeLabel));
+    });
+
+    // Abas
+    document.querySelectorAll('.eva-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.eva-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.eva-tab-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            const target = document.getElementById('tab-' + tab.dataset.tab);
+            if (target) target.classList.add('active');
+        });
+    });
+
+    // Quantidade
+    const qtyInput = document.getElementById('eva-qty');
+    document.querySelector('.eva-qty-minus')?.addEventListener('click', () => {
+        if (qtyInput) qtyInput.value = Math.max(1, parseInt(qtyInput.value || 1) - 1);
+    });
+    document.querySelector('.eva-qty-plus')?.addEventListener('click', () => {
+        if (qtyInput) qtyInput.value = Math.min(99, parseInt(qtyInput.value || 1) + 1);
+    });
+
+    // Validação add to cart
+    const addToCartBtn = document.getElementById('eva-add-to-cart');
+    const buyNowBtn = document.getElementById('eva-buy-now');
+    const cartForm = document.querySelector('.cart');
+
+    function validateSelection() {
+        if (isVariable && colorSwatches.length && !selected.color) {
+            alert('Por favor, selecione uma cor.');
+            return false;
+        }
+        if (sizeSwatches.length && !selected.size) {
+            alert('Por favor, selecione um tamanho.');
+            return false;
+        }
+        return true;
+    }
+
+    addToCartBtn?.addEventListener('click', (e) => {
+        if (!validateSelection()) {
+            e.preventDefault();
+        }
+    });
+
+    buyNowBtn?.addEventListener('click', () => {
+        if (!validateSelection()) return;
+        if (cartForm) {
+            cartForm.action = '<?php echo esc_url(wc_get_checkout_url()); ?>';
+            cartForm.submit();
+        }
+    });
+
+    // Atacado
+    const wholesaleBtn = document.getElementById('eva-buy-wholesale');
+    wholesaleBtn?.addEventListener('click', () => {
+        const qty = parseInt(qtyInput?.value || 1);
+        if (qty < 3) {
+            alert('No atacado o mínimo é de 3 pares.');
+            return;
+        }
+        if (!validateSelection()) return;
+        cartForm?.submit();
+    });
+
+    // Tooltip delay (CSS hover já funciona; aqui adiciona acessibilidade)
+    let tooltipTimer;
+    document.querySelectorAll('.eva-tooltip-wrapper').forEach(wrapper => {
+        const tooltip = wrapper.querySelector('.eva-tooltip');
+        if (!tooltip) return;
+        wrapper.addEventListener('mouseenter', () => {
+            tooltipTimer = setTimeout(() => tooltip.style.opacity = '1', 300);
+        });
+        wrapper.addEventListener('mouseleave', () => {
+            clearTimeout(tooltipTimer);
+            tooltip.style.opacity = '';
+        });
+    });
+
+    // Smooth scroll avaliações
+    document.querySelector('.eva-rating-count a')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const tab = document.querySelector('[data-tab="avaliacoes"]');
+        const panel = document.getElementById('tab-avaliacoes');
+        if (tab && panel) {
+            document.querySelectorAll('.eva-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.eva-tab-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            panel.classList.add('active');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+
+    // Carrossel
+    const track = document.getElementById('eva-related-track');
+    const dotsContainer = document.getElementById('eva-carousel-dots');
+    const items = track?.querySelectorAll('.eva-carousel-item');
+    let currentSlide = 0;
+
+    function getItemsPerView() {
+        if (window.innerWidth >= 1440) return 4;
+        if (window.innerWidth >= 1024) return 3;
+        if (window.innerWidth >= 768) return 2;
+        return 1;
+    }
+
+    function buildDots() {
+        if (!dotsContainer || !items.length) return;
+        dotsContainer.innerHTML = '';
+        const perView = getItemsPerView();
+        const total = Math.ceil(items.length / perView);
+        for (let i = 0; i < total; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'eva-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+            dot.addEventListener('click', () => goToSlide(i));
+            dotsContainer.appendChild(dot);
+        }
+    }
+
+    function goToSlide(index) {
+        const perView = getItemsPerView();
+        const itemWidth = items[0]?.offsetWidth + 16 || 0;
+        track?.scrollTo({ left: index * perView * itemWidth, behavior: 'smooth' });
+        currentSlide = index;
+        document.querySelectorAll('.eva-dot').forEach((d, i) => d.classList.toggle('active', i === index));
+    }
+
+    document.getElementById('eva-carousel-prev')?.addEventListener('click', () => {
+        const perView = getItemsPerView();
+        const total = Math.ceil(items.length / perView);
+        goToSlide(Math.max(0, currentSlide - 1));
+    });
+    document.getElementById('eva-carousel-next')?.addEventListener('click', () => {
+        const perView = getItemsPerView();
+        const total = Math.ceil(items.length / perView);
+        goToSlide(Math.min(total - 1, currentSlide + 1));
+    });
+
+    window.addEventListener('resize', () => { buildDots(); goToSlide(0); });
+    buildDots();
+
+    // Cálculo frete
+    const cepInput = document.getElementById('eva-cep');
+    const calcFreteBtn = document.getElementById('eva-calc-frete');
+    const shippingResult = document.getElementById('eva-shipping-result');
+
+    cepInput?.addEventListener('input', (e) => {
+        let v = e.target.value.replace(/\D/g, '');
+        v = v.replace(/^(\d{5})(\d)/, '$1-$2');
+        e.target.value = v;
+    });
+
+    calcFreteBtn?.addEventListener('click', () => {
+        const cep = cepInput.value.replace(/\D/g, '');
+        if (cep.length !== 8) {
+            shippingResult.textContent = 'CEP inválido.';
+            return;
+        }
+        shippingResult.textContent = 'Calculando...';
+        const formData = new FormData();
+        formData.append('action', 'eva_calcular_frete');
+        formData.append('cep', cep);
+        formData.append('peso', '<?php echo esc_js($product->get_weight() ?: 1); ?>');
+        fetch('<?php echo esc_url(admin_url('admin-ajax.php')); ?>', {
+            method: 'POST',
+            body: formData
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                const valor = parseFloat(data.data.valor) === 0 ? 'GRÁTIS' : 'R$ ' + data.data.valor.toFixed(2).replace('.', ',');
+                shippingResult.innerHTML = `<strong>Frete: ${valor}</strong> — ${data.data.prazo} (${data.data.regiao})`;
+            } else {
+                shippingResult.textContent = data.data || 'Erro ao calcular.';
+            }
+        })
+        .catch(() => shippingResult.textContent = 'Erro na consulta.');
+    });
+
+})();
+</script>
+
+</body>
+</html>
+<?php
+/**
+ * Função auxiliar para mapear nomes de cores a hex (utilizada no template).
+ * Adicione no functions.php do tema.
+ */
+function eva_get_color_hex(string $name): string {
+    $map = [
+        'preto' => '#111111',
+        'branco' => '#ffffff',
+        'nude' => '#e6c2a6',
+        'bege' => '#d8c3a5',
+        'rosa' => '#ff69b4',
+        'vermelho' => '#dc3545',
+        'azul' => '#0d6efd',
+        'verde' => '#198754',
+        'marrom' => '#795548',
+        'caramelo' => '#a0522d',
+        'vinho' => '#722f37',
+        'prata' => '#c0c0c0',
+        'ouro' => '#ffd700',
+        'coral' => '#ff7f50',
+        'lavanda' => '#e6e6fa',
+    ];
+    $slug = sanitize_title($name);
+    return $map[$slug] ?? '#cccccc';
+}
+?>
