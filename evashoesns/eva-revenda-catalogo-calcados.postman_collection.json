@@ -1,0 +1,375 @@
+{
+  "info": {
+    "_postman_id": "eva-revenda-catalogo-calcados-001",
+    "name": "EVA REVENDA - Catálogo de Calçados",
+    "description": "API para gerenciamento de catálogo de calçados para revendedores. Permite autenticação, consulta de produtos e categorias, criação e acompanhamento de pedidos, gestão de revendedores e emissão de relatórios de vendas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.evarevenda.com.br/v1",
+      "description": "URL base da API"
+    },
+    {
+      "key": "api_key",
+      "value": "eva_pub_1234567890abcdef",
+      "description": "Chave pública da API"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "description": "Token JWT obtido após login"
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{api_key}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Autenticação",
+      "description": "Endpoints de autenticação para revendedores.",
+      "item": [
+        {
+          "name": "POST /auth/login - Login de revendedor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"revendedor@evarevenda.com.br\",\n  \"senha\": \"Eva@2024#Rev\",\n  \"cnpj\": \"12.345.678/0001-90\"\n}"
+            },
+            "description": "Realiza login do revendedor e retorna um token JWT para acesso aos endpoints protegidos."
+          },
+          "response": [
+            {
+              "name": "200 - Login realizado com sucesso",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login realizado com sucesso\",\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDI1IiwiZW1haWwiOiJyZXZlbmRlZG9yQGV2YXJldmVuZGEuY29tLmJyIiwicm9sZSI6InJldmVuZGVkb3IiLCJleHAiOjE3MzAwMDAwMDB9.signature\",\n    \"expires_in\": 3600,\n    \"revendedor\": {\n      \"id\": 1025,\n      \"nome\": \"Loja Maria Calçados EVA\",\n      \"email\": \"revendedor@evarevenda.com.br\",\n      \"cnpj\": \"12.345.678/0001-90\",\n      \"telefone\": \"(11) 98765-4321\",\n      \"cidade\": \"São Paulo\",\n      \"estado\": \"SP\",\n      \"status\": \"Ativo\",\n      \"categoria\": \"Ouro\"\n    }\n  }\n}"
+            },
+            {
+              "name": "401 - Credenciais inválidas",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Credenciais inválidas\",\n  \"error\": \"INVALID_CREDENTIALS\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "description": "Endpoints para consulta de produtos do catálogo de calçados.",
+      "item": [
+        {
+          "name": "GET /produtos - Listar produtos com filtros",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/produtos?categoria=Scarpins&tamanho=37&cor=Preto&preco_min=100&preco_max=300&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["produtos"],
+              "query": [
+                { "key": "categoria", "value": "Scarpins", "description": "Filtrar por categoria" },
+                { "key": "tamanho", "value": "37", "description": "Filtrar por tamanho" },
+                { "key": "cor", "value": "Preto", "description": "Filtrar por cor" },
+                { "key": "preco_min", "value": "100", "description": "Preço mínimo (varejo)" },
+                { "key": "preco_max", "value": "300", "description": "Preço máximo (varejo)" },
+                { "key": "page", "value": "1", "description": "Página atual" },
+                { "key": "limit", "value": "10", "description": "Itens por página" }
+              ]
+            },
+            "description": "Lista os produtos do catálogo com suporte a filtros por categoria, tamanho, cor e faixa de preço."
+          },
+          "response": [
+            {
+              "name": "200 - Lista de produtos",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{base_url}}/produtos?page=1&limit=10", "host": ["{{base_url}}"], "path": ["produtos"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1001,\n      \"referencia\": \"65-03E\",\n      \"nome\": \"Sapato Scarpin Ref. 65-03E\",\n      \"categoria\": \"Scarpins\",\n      \"cor\": \"Preto\",\n      \"tamanhos\": [34, 35, 36, 37, 38, 39],\n      \"material\": \"Couro sintético\",\n      \"salto\": \"10cm\",\n      \"preco_varejo\": 189.90,\n      \"preco_atacado\": 105.00,\n      \"estoque\": 120,\n      \"imagem\": \"https://cdn.evarevenda.com.br/produtos/1001.jpg\",\n      \"disponivel\": true\n    },\n    {\n      \"id\": 1002,\n      \"referencia\": \"80005A\",\n      \"nome\": \"Bota Bico Fino Ref. 80005A\",\n      \"categoria\": \"Botas\",\n      \"cor\": \"Caramelo\",\n      \"tamanhos\": [35, 36, 37, 38, 39, 40],\n      \"material\": \"Couro legítimo\",\n      \"salto\": \"7cm\",\n      \"preco_varejo\": 329.90,\n      \"preco_atacado\": 185.00,\n      \"estoque\": 64,\n      \"imagem\": \"https://cdn.evarevenda.com.br/produtos/1002.jpg\",\n      \"disponivel\": true\n    },\n    {\n      \"id\": 1003,\n      \"referencia\": \"FST033A\",\n      \"nome\": \"Sandália Feminina Ref. FST033A\",\n      \"categoria\": \"Sandálias\",\n      \"cor\": \"Nude\",\n      \"tamanhos\": [34, 35, 36, 37, 38],\n      \"material\": \"Material sintético\",\n      \"salto\": \"5cm\",\n      \"preco_varejo\": 159.90,\n      \"preco_atacado\": 88.00,\n      \"estoque\": 210,\n      \"imagem\": \"https://cdn.evarevenda.com.br/produtos/1003.jpg\",\n      \"disponivel\": true\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 3,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /produtos/{id} - Detalhes do produto",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/produtos/1001",
+              "host": ["{{base_url}}"],
+              "path": ["produtos", "1001"]
+            },
+            "description": "Retorna os detalhes completos de um produto específico do catálogo."
+          },
+          "response": [
+            {
+              "name": "200 - Detalhes do produto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{base_url}}/produtos/1001", "host": ["{{base_url}}"], "path": ["produtos", "1001"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1001,\n    \"referencia\": \"65-03E\",\n    \"nome\": \"Sapato Scarpin Ref. 65-03E\",\n    \"categoria\": \"Scarpins\",\n    \"descricao\": \"Scarpin feminino em couro sintético com bico fino e salto alto de 10cm. Modelo clássico e elegante para ocasiões especiais.\",\n    \"cor\": \"Preto\",\n    \"tamanhos\": [34, 35, 36, 37, 38, 39],\n    \"material\": \"Couro sintético\",\n    \"salto\": \"10cm\",\n    \"preco_varejo\": 189.90,\n    \"preco_atacado\": 105.00,\n    \"estoque\": 120,\n    \"imagens\": [\n      \"https://cdn.evarevenda.com.br/produtos/1001-1.jpg\",\n      \"https://cdn.evarevenda.com.br/produtos/1001-2.jpg\",\n      \"https://cdn.evarevenda.com.br/produtos/1001-3.jpg\"\n    ],\n    \"disponivel\": true,\n    \"avaliacao\": 4.8,\n    \"total_avaliacoes\": 152,\n    \"criado_em\": \"2024-01-15T10:30:00Z\",\n    \"atualizado_em\": \"2024-09-20T14:12:00Z\"\n  }\n}"
+            },
+            {
+              "name": "404 - Produto não encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{base_url}}/produtos/9999", "host": ["{{base_url}}"], "path": ["produtos", "9999"] }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Produto não encontrado\",\n  \"error\": \"PRODUCT_NOT_FOUND\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Categorias",
+      "description": "Endpoints para consulta de categorias de calçados.",
+      "item": [
+        {
+          "name": "GET /categorias - Listar categorias",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categorias",
+              "host": ["{{base_url}}"],
+              "path": ["categorias"]
+            },
+            "description": "Lista todas as categorias de calçados disponíveis no catálogo."
+          },
+          "response": [
+            {
+              "name": "200 - Lista de categorias",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{base_url}}/categorias", "host": ["{{base_url}}"], "path": ["categorias"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"nome\": \"Botas\",\n      \"slug\": \"botas\",\n      \"descricao\": \"Botas femininas de diversos modelos e alturas\",\n      \"total_produtos\": 48,\n      \"icone\": \"https://cdn.evarevenda.com.br/icons/botas.png\"\n    },\n    {\n      \"id\": 2,\n      \"nome\": \"Sapatos\",\n      \"slug\": \"sapatos\",\n      \"descricao\": \"Sapatos sociais e casuais femininos\",\n      \"total_produtos\": 65,\n      \"icone\": \"https://cdn.evarevenda.com.br/icons/sapatos.png\"\n    },\n    {\n      \"id\": 3,\n      \"nome\": \"Scarpins\",\n      \"slug\": \"scarpins\",\n      \"descricao\": \"Scarpins de salto alto para ocasiões especiais\",\n      \"total_produtos\": 32,\n      \"icone\": \"https://cdn.evarevenda.com.br/icons/scarpins.png\"\n    },\n    {\n      \"id\": 4,\n      \"nome\": \"Sandálias\",\n      \"slug\": \"sandalias\",\n      \"descricao\": \"Sandálias femininas para todas as estações\",\n      \"total_produtos\": 54,\n      \"icone\": \"https://cdn.evarevenda.com.br/icons/sandalias.png\"\n    },\n    {\n      \"id\": 5,\n      \"nome\": \"Anabelas\",\n      \"slug\": \"anabelas\",\n      \"descricao\": \"Anabelas confortáveis com salto largo\",\n      \"total_produtos\": 27,\n      \"icone\": \"https://cdn.evarevenda.com.br/icons/anabelas.png\"\n    },\n    {\n      \"id\": 6,\n      \"nome\": \"Sapatilhas\",\n      \"slug\": \"sapatilhas\",\n      \"descricao\": \"Sapatilhas confortáveis para o dia a dia\",\n      \"total_produtos\": 41,\n      \"icone\": \"https://cdn.evarevenda.com.br/icons/sapatilhas.png\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "description": "Endpoints para criação e acompanhamento de pedidos dos revendedores.",
+      "item": [
+        {
+          "name": "POST /pedidos - Criar pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos",
+              "host": ["{{base_url}}"],
+              "path": ["pedidos"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"revendedor_id\": 1025,\n  \"tipo_pedido\": \"atacado\",\n  \"itens\": [\n    {\n      \"produto_id\": 1001,\n      \"referencia\": \"65-03E\",\n      \"nome\": \"Sapato Scarpin Ref. 65-03E\",\n      \"tamanho\": 37,\n      \"cor\": \"Preto\",\n      \"quantidade\": 12,\n      \"preco_unitario\": 105.00\n    },\n    {\n      \"produto_id\": 1003,\n      \"referencia\": \"FST033A\",\n      \"nome\": \"Sandália Feminina Ref. FST033A\",\n      \"tamanho\": 36,\n      \"cor\": \"Nude\",\n      \"quantidade\": 20,\n      \"preco_unitario\": 88.00\n    }\n  ],\n  \"endereco_entrega\": {\n    \"cep\": \"01310-100\",\n    \"logradouro\": \"Av. Paulista\",\n    \"numero\": \"1000\",\n    \"complemento\": \"Sala 1205\",\n    \"bairro\": \"Bela Vista\",\n    \"cidade\": \"São Paulo\",\n    \"estado\": \"SP\"\n  },\n  \"forma_pagamento\": \"boleto\",\n  \"observacoes\": \"Entregar em horário comercial\"\n}"
+            },
+            "description": "Cria um novo pedido de revenda com itens do catálogo."
+          },
+          "response": [
+            {
+              "name": "201 - Pedido criado com sucesso",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/pedidos", "host": ["{{base_url}}"], "path": ["pedidos"] }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Pedido criado com sucesso\",\n  \"data\": {\n    \"id\": 55012,\n    \"numero\": \"EVA-2024-55012\",\n    \"revendedor_id\": 1025,\n    \"tipo_pedido\": \"atacado\",\n    \"status\": \"Pendente\",\n    \"itens\": [\n      {\n        \"produto_id\": 1001,\n        \"referencia\": \"65-03E\",\n        \"nome\": \"Sapato Scarpin Ref. 65-03E\",\n        \"tamanho\": 37,\n        \"cor\": \"Preto\",\n        \"quantidade\": 12,\n        \"preco_unitario\": 105.00,\n        \"subtotal\": 1260.00\n      },\n      {\n        \"produto_id\": 1003,\n        \"referencia\": \"FST033A\",\n        \"nome\": \"Sandália Feminina Ref. FST033A\",\n        \"tamanho\": 36,\n        \"cor\": \"Nude\",\n        \"quantidade\": 20,\n        \"preco_unitario\": 88.00,\n        \"subtotal\": 1760.00\n      }\n    ],\n    \"total_itens\": 32,\n    \"valor_produtos\": 3020.00,\n    \"valor_frete\": 45.90,\n    \"valor_total\": 3065.90,\n    \"forma_pagamento\": \"boleto\",\n    \"prazo_entrega\": \"7 a 10 dias úteis\",\n    \"criado_em\": \"2024-09-25T09:15:00Z\"\n  }\n}"
+            },
+            {
+              "name": "400 - Erro de validação",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "url": { "raw": "{{base_url}}/pedidos", "host": ["{{base_url}}"], "path": ["pedidos"] }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Erro de validação\",\n  \"errors\": [\n    {\n      \"campo\": \"itens[0].quantidade\",\n      \"mensagem\": \"Quantidade mínima para atacado é 6 pares por referência\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /pedidos - Listar pedidos do revendedor",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pedidos?status=Confirmado&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["pedidos"],
+              "query": [
+                { "key": "status", "value": "Confirmado", "description": "Filtrar por status: Pendente, Confirmado, Enviado, Entregue" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Lista os pedidos do revendedor autenticado, com filtro opcional por status."
+          },
+          "response": [
+            {
+              "name": "200 - Lista de pedidos",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{base_url}}/pedidos?page=1&limit=10", "host": ["{{base_url}}"], "path": ["pedidos"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 55012,\n      \"numero\": \"EVA-2024-55012\",\n      \"status\": \"Pendente\",\n      \"tipo_pedido\": \"atacado\",\n      \"total_itens\": 32,\n      \"valor_total\": 3065.90,\n      \"criado_em\": \"2024-09-25T09:15:00Z\"\n    },\n    {\n      \"id\": 54998,\n      \"numero\": \"EVA-2024-54998\",\n      \"status\": \"Confirmado\",\n      \"tipo_pedido\": \"atacado\",\n      \"total_itens\": 18,\n      \"valor_total\": 1980.00,\n      \"criado_em\": \"2024-09-18T14:40:00Z\"\n    },\n    {\n      \"id\": 54950,\n      \"numero\": \"EVA-2024-54950\",\n      \"status\": \"Enviado\",\n      \"tipo_pedido\": \"atacado\",\n      \"total_itens\": 24,\n      \"valor_total\": 2240.00,\n      \"criado_em\": \"2024-09-10T11:05:00Z\"\n    },\n    {\n      \"id\": 54880,\n      \"numero\": \"EVA-2024-54880\",\n      \"status\": \"Entregue\",\n      \"tipo_pedido\": \"atacado\",\n      \"total_itens\": 30,\n      \"valor_total\": 2750.00,\n      \"criado_em\": \"2024-08-28T16:20:00Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 4,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revendedores",
+      "description": "Endpoints para gestão de revendedores.",
+      "item": [
+        {
+          "name": "GET /revendedores/perfil - Perfil do revendedor",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/revendedores/perfil",
+              "host": ["{{base_url}}"],
+              "path": ["revendedores", "perfil"]
+            },
+            "description": "Retorna os dados completos do perfil do revendedor autenticado."
+          },
+          "response": [
+            {
+              "name": "200 - Perfil do revendedor",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{base_url}}/revendedores/perfil", "host": ["{{base_url}}"], "path": ["revendedores", "perfil"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1025,\n    \"nome\": \"Loja Maria Calçados EVA\",\n    \"razao_social\": \"Maria Aparecida Calçados ME\",\n    \"email\": \"revendedor@evarevenda.com.br\",\n    \"cnpj\": \"12.345.678/0001-90\",\n    \"telefone\": \"(11) 98765-4321\",\n    \"endereco\": {\n      \"cep\": \"01310-100\",\n      \"logradouro\": \"Av. Paulista\",\n      \"numero\": \"1000\",\n      \"complemento\": \"Sala 1205\",\n      \"bairro\": \"Bela Vista\",\n      \"cidade\": \"São Paulo\",\n      \"estado\": \"SP\"\n    },\n    \"categoria\": \"Ouro\",\n    \"status\": \"Ativo\",\n    \"desconto_padrao\": 25,\n    \"limite_credito\": 25000.00,\n    \"credito_disponivel\": 18750.00,\n    \"total_pedidos\": 86,\n    \"total_vendas\": 142350.50,\n    \"desde\": \"2022-03-15\",\n    \"ultimo_pedido\": \"2024-09-25T09:15:00Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Relatórios",
+      "description": "Endpoints para emissão de relatórios gerenciais.",
+      "item": [
+        {
+          "name": "GET /relatorios/vendas - Relatório de vendas",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-API-Key", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/relatorios/vendas?periodo=2024-09&agrupar_por=categoria",
+              "host": ["{{base_url}}"],
+              "path": ["relatorios", "vendas"],
+              "query": [
+                { "key": "periodo", "value": "2024-09", "description": "Período no formato AAAA-MM" },
+                { "key": "agrupar_por", "value": "categoria", "description": "Agrupar por: categoria, produto, status" }
+              ]
+            },
+            "description": "Gera um relatório de vendas do revendedor para o período informado."
+          },
+          "response": [
+            {
+              "name": "200 - Relatório de vendas",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{base_url}}/relatorios/vendas?periodo=2024-09", "host": ["{{base_url}}"], "path": ["relatorios", "vendas"] }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"periodo\": \"2024-09\",\n    \"revendedor_id\": 1025,\n    \"resumo\": {\n      \"total_pedidos\": 12,\n      \"total_pares_vendidos\": 286,\n      \"faturamento_bruto\": 18450.00,\n      \"faturamento_liquido\": 17210.50,\n      \"ticket_medio\": 1537.50,\n      \"categoria_mais_vendida\": \"Scarpins\"\n    },\n    \"vendas_por_categoria\": [\n      {\n        \"categoria\": \"Scarpins\",\n        \"pares\": 96,\n        \"faturamento\": 10080.00,\n        \"percentual\": 54.7\n      },\n      {\n        \"categoria\": \"Sandálias\",\n        \"pares\": 80,\n        \"faturamento\": 7040.00,\n        \"percentual\": 38.2\n      },\n      {\n        \"categoria\": \"Botas\",\n        \"pares\": 60,\n        \"faturamento\": 11100.00,\n        \"percentual\": 60.2\n      },\n      {\n        \"categoria\": \"Sapatilhas\",\n        \"pares\": 50,\n        \"faturamento\": 4250.00,\n        \"percentual\": 23.1\n      }\n    ],\n    \"produtos_mais_vendidos\": [\n      {\n        \"produto_id\": 1001,\n        \"referencia\": \"65-03E\",\n        \"nome\": \"Sapato Scarpin Ref. 65-03E\",\n        \"pares\": 48,\n        \"faturamento\": 5040.00\n      },\n      {\n        \"produto_id\": 1003,\n        \"referencia\": \"FST033A\",\n        \"nome\": \"Sandália Feminina Ref. FST033A\",\n        \"pares\": 40,\n        \"faturamento\": 3520.00\n      },\n      {\n        \"produto_id\": 1002,\n        \"referencia\": \"80005A\",\n        \"nome\": \"Bota Bico Fino Ref. 80005A\",\n        \"pares\": 30,\n        \"faturamento\": 5550.00\n      }\n    ],\n    \"status_distribuicao\": {\n      \"Pendente\": 2,\n      \"Confirmado\": 3,\n      \"Enviado\": 4,\n      \"Entregue\": 3\n    },\n    \"gerado_em\": \"2024-09-30T18:00:00Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

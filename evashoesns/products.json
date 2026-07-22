@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "name": "Scarpin Elegance Classic",
+    "category": "social",
+    "price": 259.9,
+    "oldPrice": 329.9,
+    "image": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80",
+    "badge": "Promoção"
+  },
+  {
+    "id": 2,
+    "name": "Salto Fino Velvet Noite",
+    "category": "social",
+    "price": 289.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1515347619252-60a6bf4fffce?auto=format&fit=crop&w=600&q=80",
+    "badge": "Novo"
+  },
+  {
+    "id": 3,
+    "name": "Scarpin Nude Minimalista",
+    "category": "social",
+    "price": 199.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1582897085656-0e7305f28e3a?auto=format&fit=crop&w=600&q=80",
+    "badge": "Conforto"
+  },
+  {
+    "id": 4,
+    "name": "Peep Toe Glamour",
+    "category": "social",
+    "price": 239.9,
+    "oldPrice": 299.9,
+    "image": "https://images.unsplash.com/photo-1596703263926-eb0762ee17e4?auto=format&fit=crop&w=600&q=80",
+    "badge": "Promoção"
+  },
+  {
+    "id": 5,
+    "name": "Tênis Chunky Branco",
+    "category": "casual",
+    "price": 189.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1560769629-975e8e24a61b?auto=format&fit=crop&w=600&q=80",
+    "badge": "Mais Vendido"
+  },
+  {
+    "id": 6,
+    "name": "Slip On Rosa Nude",
+    "category": "casual",
+    "price": 149.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1600269453481-c45c627cdeb1?auto=format&fit=crop&w=600&q=80",
+    "badge": "Conforto"
+  },
+  {
+    "id": 7,
+    "name": "Tênis Urban Street",
+    "category": "casual",
+    "price": 229.9,
+    "oldPrice": 279.9,
+    "image": "https://images.unsplash.com/photo-1549298916-b41f0ad9e641?auto=format&fit=crop&w=600&q=80",
+    "badge": "Promoção"
+  },
+  {
+    "id": 8,
+    "name": "Mocassim Moderno",
+    "category": "casual",
+    "price": 179.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=600&q=80",
+    "badge": "Novo"
+  },
+  {
+    "id": 9,
+    "name": "Sandália Rasteira Verão",
+    "category": "sandalias",
+    "price": 89.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1603487747-0f91e2f60c9c?auto=format&fit=crop&w=600&q=80",
+    "badge": "Mais Vendido"
+  },
+  {
+    "id": 10,
+    "name": "Papete Confort",
+    "category": "sandalias",
+    "price": 129.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?auto=format&fit=crop&w=600&q=80",
+    "badge": "Conforto"
+  },
+  {
+    "id": 11,
+    "name": "Sandália Salto Bloco",
+    "category": "sandalias",
+    "price": 189.9,
+    "oldPrice": 239.9,
+    "image": "https://images.unsplash.com/photo-1566151806100-0653f5c40010?auto=format&fit=crop&w=600&q=80",
+    "badge": "Promoção"
+  },
+  {
+    "id": 12,
+    "name": "Rasteira Tiras Metalizadas",
+    "category": "sandalias",
+    "price": 119.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1596702870819-5ea4d8e1f6e7?auto=format&fit=crop&w=600&q=80",
+    "badge": "Lançamento"
+  },
+  {
+    "id": 13,
+    "name": "Bota Cano Curto Preta",
+    "category": "botas",
+    "price": 289.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1542291026-7c264eaf8a49?auto=format&fit=crop&w=600&q=80",
+    "badge": "Mais Vendido"
+  },
+  {
+    "id": 14,
+    "name": "Bota Chelsea Clássica",
+    "category": "botas",
+    "price": 259.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=600&q=80",
+    "badge": "Novo"
+  },
+  {
+    "id": 15,
+    "name": "Bota Salto Grosso Over Knee",
+    "category": "botas",
+    "price": 389.9,
+    "oldPrice": 459.9,
+    "image": "https://images.unsplash.com/photo-1601924994987-69e2605d1f0a?auto=format&fit=crop&w=600&q=80",
+    "badge": "Promoção"
+  },
+  {
+    "id": 16,
+    "name": "Ankle Boot Marrom",
+    "category": "botas",
+    "price": 239.9,
+    "oldPrice": null,
+    "image": "https://images.unsplash.com/photo-1622601887361-0f02a1a294bc?auto=format&fit=crop&w=600&q=80",
+    "badge": "Conforto"
+  }
+]
